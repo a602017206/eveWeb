@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DomainEventEnvelope",
+  "type": "object",
+  "required": ["eventId", "commandId", "aggregateId", "eventType", "ruleVersion", "payload", "occurredAt"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "commandId": { "type": "string", "format": "uuid" },
+    "aggregateId": { "type": "string" },
+    "eventType": { "type": "string" },
+    "ruleVersion": { "type": "string" },
+    "payload": { "type": "object" },
+    "occurredAt": { "type": "string", "format": "date-time" }
+  }
+}

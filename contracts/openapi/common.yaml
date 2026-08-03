@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: Starsea Common Command API
+  version: 1.0.0
+paths:
+  /api/v1/commands/{type}:
+    post:
+      operationId: submitCommand
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandEnvelope' }
+      responses:
+        '200':
+          description: Accepted command receipt or idempotent replay.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandReceipt' }
+        '409':
+          description: commandId payload conflict or stale aggregate version.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  schemas:
+    CommandEnvelope:
+      type: object
+      required: [playerId, commandId, expectedVersion, ruleVersion, payload]
+      properties:
+        playerId: { type: string }
+        commandId: { type: string, format: uuid }
+        expectedVersion: { type: integer, format: int64, minimum: 0 }
+        ruleVersion: { type: string }
+        payload: { type: object }
+    CommandReceipt:
+      type: object
+      required: [commandId, resultingVersion, status, acceptedAt]
+      properties:
+        commandId: { type: string, format: uuid }
+        resultingVersion: { type: integer, format: int64 }
+        status: { type: string, enum: [ACCEPTED] }
+        acceptedAt: { type: string, format: date-time }
+    Problem:
+      type: object
+      required: [type, status, detail]
+      properties:
+        type: { type: string, format: uri }
+        status: { type: integer }
+        detail: { type: string }
