@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: starsea-backend
+
+server:
+  port: ${STARSEA_PORT:8080}
+
+starsea:
+  command:
+    default-rule-version: ${STARSEA_RULE_VERSION:rules-1}
