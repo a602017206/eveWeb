@@ -3,9 +3,9 @@ spring:
     activate:
       on-profile: db
   datasource:
-    url: ${STARSEA_DB_URL}
-    username: ${STARSEA_DB_USERNAME}
-    password: ${STARSEA_DB_PASSWORD}
+    url: ${STARSEA_DB_URL:jdbc:mysql://192.168.1.2:22306/starsea?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${STARSEA_DB_USERNAME:root}
+    password: ${STARSEA_DB_PASSWORD:mysql_BhNDDT}
     driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     enabled: true
