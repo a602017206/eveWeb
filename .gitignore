@@ -1,0 +1,6 @@
+.m2/
+.mvn-cache/
+.npm/
+backend/target/
+frontend/node_modules/
+frontend/dist/
