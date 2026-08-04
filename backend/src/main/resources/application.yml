@@ -1,6 +1,8 @@
 spring:
   application:
     name: starsea-backend
+  profiles:
+    active: ${STARSEA_PROFILE:db}
 
 server:
   port: ${STARSEA_PORT:8080}
