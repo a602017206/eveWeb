@@ -2,6 +2,7 @@ package com.starsea;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 星海纪元后端入口。
@@ -9,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * <p>领域状态始终由服务端进程创建和结算；前端仅提交 command 并订阅事件。</p>
  */
 @SpringBootApplication
+@EnableScheduling
 public class StarseaApplication {
 
     /**
