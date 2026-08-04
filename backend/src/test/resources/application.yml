@@ -1,0 +1,5 @@
+# Web 层测试不连接外部 MySQL；持久化与 Flyway 集成测试将在独立测试配置中显式启用。
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration

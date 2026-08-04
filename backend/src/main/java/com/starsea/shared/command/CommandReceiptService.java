@@ -8,6 +8,12 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
 
+/**
+ * 统一命令接收器，负责幂等、版本校验和 Outbox 事件创建。
+ *
+ * <p>当前 synchronized 只保护内存开发适配器。正式 MySQL 实现必须以事务、唯一键和乐观更新
+ * 提供同等语义，不能依赖单 JVM 锁。</p>
+ */
 public final class CommandReceiptService {
     private final CommandStore commandStore;
 
@@ -19,6 +25,7 @@ public final class CommandReceiptService {
         var fingerprint = fingerprint(command);
         var existing = commandStore.find(command.playerId(), command.commandId());
         if (existing.isPresent()) {
+            // 幂等键已存在时，先验证它仍指向完全相同的玩家意图。
             if (!existing.get().payloadFingerprint().equals(fingerprint)) {
                 throw new CommandIdConflictException();
             }
@@ -31,9 +38,11 @@ public final class CommandReceiptService {
         }
 
         var acceptedAt = Instant.now();
+        // 只有通过版本校验的首次命令才能推进聚合版本。
         var receipt = new CommandReceipt(command.commandId(), actualVersion + 1, "ACCEPTED", acceptedAt);
         var event = new OutboxEvent(UUID.randomUUID(), command.commandId(), command.playerId(),
                 "command.accepted", command.ruleVersion(), command.payload(), acceptedAt);
+        // 正式适配器必须在同一数据库事务中保存回执、版本和 Outbox 事件。
         commandStore.save(command.playerId(), fingerprint, receipt, event);
         return receipt;
     }
@@ -41,6 +50,7 @@ public final class CommandReceiptService {
     private String fingerprint(CommandEnvelope command) {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
+            // 类型、规则版本和 payload 都影响语义，任一变化都不能视为同一次重放。
             var source = String.join("\n", command.commandType(), command.ruleVersion(), command.payload());
             return HexFormat.of().formatHex(digest.digest(source.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
