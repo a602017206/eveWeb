@@ -29,7 +29,8 @@ final class InMemoryCommandStore implements CommandStore {
     }
 
     @Override
-    public void save(String playerId, String payloadFingerprint, CommandReceipt receipt, OutboxEvent event) {
+    public void save(String playerId, long expectedVersion, String payloadFingerprint, CommandReceipt receipt,
+                     OutboxEvent event) {
         // Service 的同步边界确保这三项内存写入不会被并发调用拆开。
         commands.put(new CommandKey(playerId, receipt.commandId()), new StoredCommand(payloadFingerprint, receipt));
         versions.put(playerId, receipt.resultingVersion());

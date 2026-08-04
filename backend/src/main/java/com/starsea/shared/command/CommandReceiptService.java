@@ -7,21 +7,23 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 统一命令接收器，负责幂等、版本校验和 Outbox 事件创建。
  *
- * <p>当前 synchronized 只保护内存开发适配器。正式 MySQL 实现必须以事务、唯一键和乐观更新
- * 提供同等语义，不能依赖单 JVM 锁。</p>
+ * <p>数据库配置下由 Spring 事务包裹一次命令的全部账本写入；版本推进由存储适配器执行乐观更新，
+ * 不能依赖单 JVM 锁。</p>
  */
-public final class CommandReceiptService {
+public class CommandReceiptService {
     private final CommandStore commandStore;
 
     CommandReceiptService(CommandStore commandStore) {
         this.commandStore = commandStore;
     }
 
-    public synchronized CommandReceipt receive(CommandEnvelope command) {
+    @Transactional
+    public CommandReceipt receive(CommandEnvelope command) {
         var fingerprint = fingerprint(command);
         var existing = commandStore.find(command.playerId(), command.commandId());
         if (existing.isPresent()) {
@@ -43,7 +45,7 @@ public final class CommandReceiptService {
         var event = new OutboxEvent(UUID.randomUUID(), command.commandId(), command.playerId(),
                 "command.accepted", command.ruleVersion(), command.payload(), acceptedAt);
         // 正式适配器必须在同一数据库事务中保存回执、版本和 Outbox 事件。
-        commandStore.save(command.playerId(), fingerprint, receipt, event);
+        commandStore.save(command.playerId(), actualVersion, fingerprint, receipt, event);
         return receipt;
     }
 

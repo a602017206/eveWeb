@@ -29,6 +29,12 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         <dependency>
+            <!-- Boot 4 对应的 MyBatis-Plus starter，提供 Mapper 扫描和 JDBC 事务集成。 -->
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <version>3.5.17</version>
+        </dependency>
+        <dependency>
             <!-- Spring Boot 4 的 Flyway 自动配置位于此 starter，负责启动时执行迁移。 -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>

@@ -2,18 +2,25 @@ package com.starsea.shared.command;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 /**
  * 命令接收器的装配配置。
  *
- * <p>当前使用内存存储让未配置数据库时的 API 可演示；接入 MyBatis-Plus 后必须替换为事务性
- * MySQL 实现，不能把内存状态当作权威资产或结算依据。</p>
+ * <p>db profile 使用 MyBatis-Plus/MySQL 账本；无数据库的测试与原型才允许使用内存适配器。</p>
  */
 @Configuration
 class CommandConfiguration {
+
     @Bean
-    CommandReceiptService commandReceiptService() {
-        // 临时适配器仅服务于当前无数据库开发阶段。
-        return new CommandReceiptService(new InMemoryCommandStore());
+    @Profile("!db")
+    CommandStore inMemoryCommandStore() {
+        // 测试/原型使用的非权威实现，生产 db profile 不会装配此 Bean。
+        return new InMemoryCommandStore();
+    }
+
+    @Bean
+    CommandReceiptService commandReceiptService(CommandStore commandStore) {
+        return new CommandReceiptService(commandStore);
     }
 }

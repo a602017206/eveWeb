@@ -13,5 +13,10 @@ interface CommandStore {
 
     long currentVersion(String playerId);
 
-    void save(String playerId, String payloadFingerprint, CommandReceipt receipt, OutboxEvent event);
+    /**
+     * 原子保存版本推进、幂等回执和待投递事件。
+     *
+     * @param expectedVersion 本次推进前必须仍然存在的聚合版本
+     */
+    void save(String playerId, long expectedVersion, String payloadFingerprint, CommandReceipt receipt, OutboxEvent event);
 }
