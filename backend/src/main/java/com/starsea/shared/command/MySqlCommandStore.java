@@ -1,5 +1,7 @@
 package com.starsea.shared.command;
 
+import com.starsea.shared.audit.ConfigVersionReferenceMapper;
+import com.starsea.shared.audit.ConfigVersionReferenceRow;
 import com.starsea.shared.outbox.OutboxEvent;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,12 +21,14 @@ class MySqlCommandStore implements CommandStore {
     private final CommandAggregateVersionMapper versionMapper;
     private final CommandReceiptMapper receiptMapper;
     private final OutboxEventMapper outboxEventMapper;
+    private final ConfigVersionReferenceMapper configVersionReferenceMapper;
 
     MySqlCommandStore(CommandAggregateVersionMapper versionMapper, CommandReceiptMapper receiptMapper,
-                      OutboxEventMapper outboxEventMapper) {
+                      OutboxEventMapper outboxEventMapper, ConfigVersionReferenceMapper configVersionReferenceMapper) {
         this.versionMapper = versionMapper;
         this.receiptMapper = receiptMapper;
         this.outboxEventMapper = outboxEventMapper;
+        this.configVersionReferenceMapper = configVersionReferenceMapper;
     }
 
     @Override
@@ -47,6 +51,9 @@ class MySqlCommandStore implements CommandStore {
         // 复合主键 (player_id, command_id) 是跨进程幂等的最终约束。
         receiptMapper.insert(CommandReceiptRow.from(playerId, payloadFingerprint, expectedVersion, receipt,
                 event.ruleVersion()));
+        // 审计行与回执、版本推进同事务提交；若规则版本引用写入失败，整条命令必须回滚。
+        configVersionReferenceMapper.insert(ConfigVersionReferenceRow.forPlayerCommand(playerId, receipt.commandId(),
+                event.ruleVersion(), receipt.acceptedAt()));
         outboxEventMapper.insert(OutboxEventRow.from(event));
     }
 

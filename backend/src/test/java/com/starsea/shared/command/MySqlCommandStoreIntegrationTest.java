@@ -40,6 +40,8 @@ class MySqlCommandStoreIntegrationTest {
     @AfterEach
     void removeTestLedgerEntries() {
         jdbcTemplate.update("DELETE FROM outbox_event WHERE aggregate_id = ?", playerId);
+        jdbcTemplate.update("DELETE FROM config_version_reference WHERE aggregate_type = ? AND aggregate_id = ?",
+                "player-command", playerId);
         jdbcTemplate.update("DELETE FROM command_receipt WHERE player_id = ?", playerId);
         jdbcTemplate.update("DELETE FROM command_aggregate_version WHERE player_id = ?", playerId);
     }
@@ -65,5 +67,9 @@ class MySqlCommandStoreIntegrationTest {
         assertEquals(1, jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM outbox_event WHERE aggregate_id = ? AND command_id = ?",
                 Integer.class, playerId, commandId.toString()));
+        assertEquals(1, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM config_version_reference WHERE aggregate_type = ? AND aggregate_id = ? "
+                        + "AND actor_id = ? AND command_id = ? AND rule_version = ?",
+                Integer.class, "player-command", playerId, playerId, commandId.toString(), "rules-1"));
     }
 }

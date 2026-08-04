@@ -28,4 +28,16 @@ class CommandApiTest {
                 .andExpect(jsonPath("$.status").value("ACCEPTED"))
                 .andExpect(jsonPath("$.resultingVersion").value(1));
     }
+
+    @Test
+    void rejectsAnUnknownRuleVersionAsAClientRequestError() throws Exception {
+        mockMvc.perform(post("/api/v1/commands/navigate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"playerId":"pilot-invalid-rule","commandId":"aac1c592-23af-4d17-bb69-fc7bd5983661",
+                                "expectedVersion":0,"ruleVersion":"rules-retired","payload":{"destination":"sys-aurora"}}
+                                """))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.type").value("urn:starsea:inactive-rule-version"));
+    }
 }

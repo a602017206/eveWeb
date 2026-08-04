@@ -3,6 +3,12 @@ package com.starsea.shared.command;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.starsea.shared.config.ConfigVersion;
+import com.starsea.shared.config.ConfigVersionService;
+import com.starsea.shared.config.InMemoryConfigVersionRepository;
+import com.starsea.shared.config.UnknownConfigVersionException;
+import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +48,19 @@ class CommandReceiptServiceTest {
 
         assertThrows(OptimisticVersionException.class,
                 () -> service.receive(command(UUID.randomUUID(), "{\"destination\":\"sys-borealis\"}")));
+    }
+
+    @Test
+    void rejectsACommandThatReferencesAnInactiveRuleVersionBeforeWritingAnyReceipt() {
+        var store = new InMemoryCommandStore();
+        var versionService = new ConfigVersionService(new InMemoryConfigVersionRepository(Map.of(
+                "rules-1", new ConfigVersion("rules-1", "ruleset-v1", true, Instant.EPOCH))));
+        var service = new CommandReceiptService(store, new LocalCommandLock(), null, versionService);
+        var command = new CommandEnvelope("pilot-001", UUID.randomUUID(), 0,
+                "rules-retired", "navigate", "{\"destination\":\"sys-aurora\"}");
+
+        assertThrows(UnknownConfigVersionException.class, () -> service.receive(command));
+        assertEquals(0, store.outboxEvents().size());
     }
 
     private CommandEnvelope command(String payload) {

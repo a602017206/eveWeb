@@ -1,5 +1,6 @@
 package com.starsea.shared.command;
 
+import com.starsea.shared.config.ConfigVersionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -25,8 +26,9 @@ class CommandConfiguration {
 
     @Bean
     @Profile("!db")
-    CommandReceiptService localCommandReceiptService(CommandStore commandStore) {
-        return new CommandReceiptService(commandStore);
+    CommandReceiptService localCommandReceiptService(CommandStore commandStore, ConfigVersionService configVersionService) {
+        // 本地启动也走同一条规则版本校验链路，防止开发环境形成与生产不同的写命令语义。
+        return new CommandReceiptService(commandStore, new LocalCommandLock(), null, configVersionService);
     }
 
     @Bean
@@ -47,7 +49,9 @@ class CommandConfiguration {
     @Bean
     @Profile("db")
     CommandReceiptService databaseCommandReceiptService(CommandStore commandStore, CommandLock commandLock,
-                                                         PlatformTransactionManager transactionManager) {
-        return new CommandReceiptService(commandStore, commandLock, new TransactionTemplate(transactionManager));
+                                                         PlatformTransactionManager transactionManager,
+                                                         ConfigVersionService configVersionService) {
+        return new CommandReceiptService(commandStore, commandLock, new TransactionTemplate(transactionManager),
+                configVersionService);
     }
 }

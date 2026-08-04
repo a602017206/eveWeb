@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://starsea.example/contracts/config-version.schema.json",
+  "title": "Starsea configuration version",
+  "type": "object",
+  "required": ["versionCode", "schemaCode", "definition", "active"],
+  "properties": {
+    "versionCode": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "schemaCode": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "definition": { "type": "object" },
+    "active": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

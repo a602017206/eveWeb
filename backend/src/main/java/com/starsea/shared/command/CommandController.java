@@ -1,5 +1,6 @@
 package com.starsea.shared.command;
 
+import com.starsea.shared.config.UnknownConfigVersionException;
 import java.util.UUID;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -54,6 +55,15 @@ class CommandController {
         // 告知客户端退避重试，不能绕过服务端命令串行边界。
         var problem = ProblemDetail.forStatus(409);
         problem.setType(java.net.URI.create("urn:starsea:command-in-progress"));
+        problem.setDetail(exception.getMessage());
+        return problem;
+    }
+
+    @ExceptionHandler(UnknownConfigVersionException.class)
+    ProblemDetail inactiveRuleVersion(UnknownConfigVersionException exception) {
+        // 规则版本由服务端发布；客户端引用不存在或已停用版本时无需重试，应先刷新配置清单。
+        var problem = ProblemDetail.forStatus(422);
+        problem.setType(java.net.URI.create("urn:starsea:inactive-rule-version"));
         problem.setDetail(exception.getMessage());
         return problem;
     }

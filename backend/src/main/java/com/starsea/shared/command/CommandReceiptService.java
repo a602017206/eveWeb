@@ -1,5 +1,6 @@
 package com.starsea.shared.command;
 
+import com.starsea.shared.config.ConfigVersionService;
 import com.starsea.shared.outbox.OutboxEvent;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -19,19 +20,32 @@ public class CommandReceiptService {
     private final CommandStore commandStore;
     private final CommandLock commandLock;
     private final TransactionTemplate transactionTemplate;
+    private final ConfigVersionService configVersionService;
 
     CommandReceiptService(CommandStore commandStore) {
-        this(commandStore, new LocalCommandLock(), null);
+        this(commandStore, new LocalCommandLock(), null, null);
     }
 
     CommandReceiptService(CommandStore commandStore, CommandLock commandLock) {
-        this(commandStore, commandLock, null);
+        this(commandStore, commandLock, null, null);
     }
 
     CommandReceiptService(CommandStore commandStore, CommandLock commandLock, TransactionTemplate transactionTemplate) {
+        this(commandStore, commandLock, transactionTemplate, null);
+    }
+
+    /**
+     * 创建命令接收器。
+     *
+     * <p>{@code configVersionService} 在生产装配时必传，确保新命令只能使用受控且启用的规则版本。
+     * 旧的三个参数构造器仅保留给已有的纯领域测试，避免测试基架本身掩盖账本行为。</p>
+     */
+    CommandReceiptService(CommandStore commandStore, CommandLock commandLock, TransactionTemplate transactionTemplate,
+                          ConfigVersionService configVersionService) {
         this.commandStore = commandStore;
         this.commandLock = commandLock;
         this.transactionTemplate = transactionTemplate;
+        this.configVersionService = configVersionService;
     }
 
     public CommandReceipt receive(CommandEnvelope command) {
@@ -45,6 +59,10 @@ public class CommandReceiptService {
     }
 
     private CommandReceipt receiveInTransaction(CommandEnvelope command) {
+        if (configVersionService != null) {
+            // 先拒绝未知/停用规则版本，避免生成任何回执、版本推进或待投递事件。
+            configVersionService.requireActive(command.ruleVersion());
+        }
         var fingerprint = fingerprint(command);
         var existing = commandStore.find(command.playerId(), command.commandId());
         if (existing.isPresent()) {
