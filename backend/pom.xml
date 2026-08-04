@@ -29,6 +29,11 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         <dependency>
+            <!-- 写命令短锁使用 Redis；连接参数由部署环境在 application-db.yml 中提供。 -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
             <!-- Boot 4 对应的 MyBatis-Plus starter，提供 Mapper 扫描和 JDBC 事务集成。 -->
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

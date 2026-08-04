@@ -7,7 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 统一命令接收器，负责幂等、版本校验和 Outbox 事件创建。
@@ -17,13 +17,34 @@ import org.springframework.transaction.annotation.Transactional;
  */
 public class CommandReceiptService {
     private final CommandStore commandStore;
+    private final CommandLock commandLock;
+    private final TransactionTemplate transactionTemplate;
 
     CommandReceiptService(CommandStore commandStore) {
-        this.commandStore = commandStore;
+        this(commandStore, new LocalCommandLock(), null);
     }
 
-    @Transactional
+    CommandReceiptService(CommandStore commandStore, CommandLock commandLock) {
+        this(commandStore, commandLock, null);
+    }
+
+    CommandReceiptService(CommandStore commandStore, CommandLock commandLock, TransactionTemplate transactionTemplate) {
+        this.commandStore = commandStore;
+        this.commandLock = commandLock;
+        this.transactionTemplate = transactionTemplate;
+    }
+
     public CommandReceipt receive(CommandEnvelope command) {
+        // Redis 锁必须覆盖数据库提交，避免在提交前被下一条同玩家命令抢占。
+        return commandLock.withLock("starsea:command:" + command.playerId(), () -> {
+            if (transactionTemplate == null) {
+                return receiveInTransaction(command);
+            }
+            return transactionTemplate.execute(status -> receiveInTransaction(command));
+        });
+    }
+
+    private CommandReceipt receiveInTransaction(CommandEnvelope command) {
         var fingerprint = fingerprint(command);
         var existing = commandStore.find(command.playerId(), command.commandId());
         if (existing.isPresent()) {

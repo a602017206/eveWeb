@@ -49,6 +49,15 @@ class CommandController {
         return problem;
     }
 
+    @ExceptionHandler(CommandLockedException.class)
+    ProblemDetail commandInProgress(CommandLockedException exception) {
+        // 告知客户端退避重试，不能绕过服务端命令串行边界。
+        var problem = ProblemDetail.forStatus(409);
+        problem.setType(java.net.URI.create("urn:starsea:command-in-progress"));
+        problem.setDetail(exception.getMessage());
+        return problem;
+    }
+
     /**
      * HTTP 层 DTO；commandType 从路径取得，防止请求体与路由声明不一致。
      */

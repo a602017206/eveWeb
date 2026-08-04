@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @SpringBootTest(
         useMainMethod = UseMainMethod.NEVER,
-        properties = "spring.autoconfigure.exclude=")
+        properties = {"spring.autoconfigure.exclude=", "starsea.command.redis-lock.enabled=false"})
 @AutoConfigureMockMvc
 @ActiveProfiles("db")
 @DirtiesContext
