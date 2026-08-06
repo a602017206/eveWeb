@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Starsea Universe API
+  version: 0.1.0
+paths:
+  /api/v1/universe/systems:
+    get:
+      summary: List the known 44-system catalog with public transit links
+      responses:
+        '200':
+          description: Full known map overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectorView'
+  /api/v1/universe/sectors:
+    get:
+      summary: Stream a neighborhood sector around a center system
+      parameters:
+        - in: query
+          name: center
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: hops
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 4
+            default: 1
+        - in: query
+          name: discovered
+          description: Comma-separated discovered hidden link IDs
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Neighborhood systems and visible links
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectorView'
+        '404':
+          description: Unknown center system
+components:
+  schemas:
+    SectorView:
+      type: object
+      required: [centerSystemId, hops, systems, links]
+      properties:
+        centerSystemId:
+          type: string
+        hops:
+          type: integer
+        systems:
+          type: array
+          items:
+            $ref: '#/components/schemas/SystemDefinition'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransitLinkDefinition'
+    SystemDefinition:
+      type: object
+      required: [systemId, nameKey, security, regionTier, x, y, z]
+      properties:
+        systemId: { type: string }
+        nameKey: { type: string }
+        security: { type: number }
+        regionTier: { type: string }
+        x: { type: number }
+        y: { type: number }
+        z: { type: number }
+        marketType: { type: string }
+        buildingPermit: { type: boolean }
+        sovereigntyEligible: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+    TransitLinkDefinition:
+      type: object
+      required: [linkId, fromSystemId, toSystemId, linkType, visibility]
+      properties:
+        linkId: { type: string }
+        fromSystemId: { type: string }
+        toSystemId: { type: string }
+        linkType: { type: string }
+        visibility:
+          type: string
+          enum: [PUBLIC, HIDDEN]
+        shipClassCap: { type: string }
+        singleMassCap: { type: integer }
+        remainingMass: { type: integer }
+        stability: { type: number }

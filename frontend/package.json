@@ -9,12 +9,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "pinia": "^4.0.2",
+    "three": "^0.185.1",
     "vue": "^3.5.13",
-    "vue-i18n": "11.1.12"
+    "vue-i18n": "11.1.12",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.1",
     "@intlify/devtools-types": "11.1.12",
+    "@types/three": "^0.185.4",
+    "@vitejs/plugin-vue": "^6.0.1",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^26.1.0",
     "typescript": "~5.9.3",
