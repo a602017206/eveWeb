@@ -119,4 +119,33 @@ export default {
       far04: '未图',
     },
   },
+  navigation: {
+    routeTitle: '航线',
+    profile: '航线模式',
+    plan: '规划至选中星系',
+    transit: '沿航线跃迁一跳',
+    fuel: '燃料',
+    hops: '跃迁 {count} 跳',
+    fuelCost: '预计耗燃料 {count}',
+    avgSecurity: '均安保 {value}',
+    massBand: '通道状态：{band}',
+    massRemaining: '剩余质量 {value}',
+    lastTransit: '上次跃迁 {from} → {to}',
+    profiles: {
+      FASTEST: '最快',
+      FUEL_SAVING: '省燃料',
+      SAFE: '安全',
+    },
+    bands: {
+      STABLE: '稳定（>50%）',
+      DEGRADED: '衰减（20–50%）',
+      CRITICAL: '临界（5–20%）',
+      COLLAPSING: '濒毁（≤5%）',
+    },
+    error: {
+      route: '航线规划失败。',
+      transit: '跃迁被拒绝（舰级/质量/燃料或通道预算）。',
+      noRoute: '没有可跃迁航线。',
+    },
+  },
 } as const

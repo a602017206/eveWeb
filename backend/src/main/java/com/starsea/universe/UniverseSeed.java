@@ -10,11 +10,11 @@ import java.util.Set;
  *
  * <p>名称键进入 i18n；坐标仅供客户端星图布局，不参与权威结算。</p>
  */
-final class UniverseSeed {
+public final class UniverseSeed {
     private UniverseSeed() {
     }
 
-    static UniverseCatalog catalog() {
+    public static UniverseCatalog catalog() {
         List<SystemDefinition> systems = new ArrayList<>();
         addBand(systems, "core", "CORE_HIGH", 8, 0.8, 1.0, false);
         addBand(systems, "border", "BORDER_HIGH", 8, 0.5, 0.7, false);

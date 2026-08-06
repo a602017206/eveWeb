@@ -3,7 +3,7 @@ package com.starsea.universe;
 import java.util.Set;
 
 /** 可序列化的星系定义；不含任何渲染对象。 */
-record SystemDefinition(
+public record SystemDefinition(
         String systemId,
         String nameKey,
         double security,

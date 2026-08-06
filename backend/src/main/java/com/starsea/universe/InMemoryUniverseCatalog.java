@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-final class InMemoryUniverseCatalog {
+public final class InMemoryUniverseCatalog {
     private final Map<String, SystemDefinition> systemsById;
     private final List<TransitLinkDefinition> links;
 
-    InMemoryUniverseCatalog(UniverseCatalog catalog) {
+    public InMemoryUniverseCatalog(UniverseCatalog catalog) {
         Map<String, SystemDefinition> systems = new HashMap<>();
         for (SystemDefinition system : catalog.systems()) {
             systems.put(system.systemId(), system);
@@ -22,15 +22,22 @@ final class InMemoryUniverseCatalog {
         this.links = List.copyOf(catalog.links());
     }
 
-    List<SystemDefinition> listSystems() {
+    public List<SystemDefinition> listSystems() {
         return List.copyOf(systemsById.values());
     }
 
-    List<TransitLinkDefinition> listLinks() {
+    public List<TransitLinkDefinition> listLinks() {
         return links;
     }
 
-    SystemDefinition requireSystem(String systemId) {
+    public TransitLinkDefinition requireLink(String linkId) {
+        return links.stream()
+                .filter(link -> link.linkId().equals(linkId))
+                .findFirst()
+                .orElseThrow(() -> new UnknownLinkException(linkId));
+    }
+
+    public SystemDefinition requireSystem(String systemId) {
         SystemDefinition system = systemsById.get(systemId);
         if (system == null) {
             throw new UnknownSystemException(systemId);
@@ -38,7 +45,7 @@ final class InMemoryUniverseCatalog {
         return system;
     }
 
-    SectorView querySector(String centerSystemId, int hops, Set<String> discoveredLinkIds) {
+    public SectorView querySector(String centerSystemId, int hops, Set<String> discoveredLinkIds) {
         requireSystem(centerSystemId);
         Set<String> visibleSystems = walkNeighborhood(centerSystemId, hops, discoveredLinkIds);
         List<SystemDefinition> systems = visibleSystems.stream()

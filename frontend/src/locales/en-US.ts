@@ -119,4 +119,33 @@ export default {
       far04: 'Uncharted',
     },
   },
+  navigation: {
+    routeTitle: 'Routing',
+    profile: 'Route profile',
+    plan: 'Plan to selected system',
+    transit: 'Transit first hop',
+    fuel: 'Fuel',
+    hops: '{count} hops',
+    fuelCost: 'Fuel cost {count}',
+    avgSecurity: 'Avg security {value}',
+    massBand: 'Link status: {band}',
+    massRemaining: 'Remaining mass {value}',
+    lastTransit: 'Last transit {from} → {to}',
+    profiles: {
+      FASTEST: 'Fastest',
+      FUEL_SAVING: 'Fuel saving',
+      SAFE: 'Safe',
+    },
+    bands: {
+      STABLE: 'Stable (>50%)',
+      DEGRADED: 'Degraded (20–50%)',
+      CRITICAL: 'Critical (5–20%)',
+      COLLAPSING: 'Collapsing (≤5%)',
+    },
+    error: {
+      route: 'Route planning failed.',
+      transit: 'Transit rejected (class/mass/fuel or mass budget).',
+      noRoute: 'No transit route available.',
+    },
+  },
 } as const

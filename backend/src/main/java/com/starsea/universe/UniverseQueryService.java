@@ -3,7 +3,7 @@ package com.starsea.universe;
 import java.util.List;
 import java.util.Set;
 
-class UniverseQueryService {
+public class UniverseQueryService {
     private final InMemoryUniverseCatalog catalog;
 
     UniverseQueryService(InMemoryUniverseCatalog catalog) {

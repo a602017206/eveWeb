@@ -1,6 +1,6 @@
 package com.starsea.universe;
 
-enum LinkVisibility {
+public enum LinkVisibility {
     PUBLIC,
     HIDDEN
 }
