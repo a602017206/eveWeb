@@ -198,4 +198,14 @@ export default {
       structure: 'Structure anchor demo failed.',
     },
   },
+  structure: {
+    title: 'Services & reinforcement',
+    runOps: 'Demo shipyard fit and shield reinforce',
+    running: 'Structure ops resolving…',
+    empty: 'No service/reinforcement demo yet.',
+    opsSummary: 'Hull {status} · yard {yard} · fuel {fuel}',
+    error: {
+      ops: 'Structure service/reinforcement demo failed.',
+    },
+  },
 } as const

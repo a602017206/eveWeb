@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 
 import type { SystemNode, TransitLink } from '../../api/universe-types'
+import { starSecuritySpritePath } from '../../assets/manifest/art-manifest'
 
 export interface StarMapSelection {
   systemId: string | null
@@ -14,6 +15,7 @@ export interface StarMapRenderer {
 
 /**
  * Three.js 星图渲染器：只消费稳定 ID 与坐标，不保存领域权威状态。
+ * 若 public/assets 下存在安保恒星精灵则优先用 Sprite，否则回退球体。
  */
 export function createStarMapRenderer(
   canvas: HTMLCanvasElement,
@@ -33,9 +35,11 @@ export function createStarMapRenderer(
   scene.add(linksGroup)
   scene.add(systemsGroup)
 
+  const textureLoader = new THREE.TextureLoader()
+  const spriteCache = new Map<string, THREE.Texture | null>()
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
-  let systemMeshes: THREE.Mesh[] = []
+  let systemMeshes: THREE.Object3D[] = []
   let animationId = 0
   let disposed = false
 
@@ -52,7 +56,31 @@ export function createStarMapRenderer(
     return 0xb85a5a
   }
 
-  function setData(systems: SystemNode[], links: TransitLink[], selectedSystemId: string | null): void {
+  function loadSpriteTexture(url: string): Promise<THREE.Texture | null> {
+    if (spriteCache.has(url)) {
+      return Promise.resolve(spriteCache.get(url) ?? null)
+    }
+    return new Promise((resolve) => {
+      textureLoader.load(
+        url,
+        (texture) => {
+          spriteCache.set(url, texture)
+          resolve(texture)
+        },
+        undefined,
+        () => {
+          spriteCache.set(url, null)
+          resolve(null)
+        },
+      )
+    })
+  }
+
+  async function setData(
+    systems: SystemNode[],
+    links: TransitLink[],
+    selectedSystemId: string | null,
+  ): Promise<void> {
     while (systemsGroup.children.length > 0) {
       const child = systemsGroup.children.pop()
       child?.removeFromParent()
@@ -83,14 +111,30 @@ export function createStarMapRenderer(
     }
 
     for (const system of systems) {
-      const radius = system.systemId === selectedSystemId ? 1.35 : 0.85
-      const geometry = new THREE.SphereGeometry(radius, 12, 12)
-      const material = new THREE.MeshBasicMaterial({ color: colorForSecurity(system.security) })
-      const mesh = new THREE.Mesh(geometry, material)
-      mesh.position.set(system.x, system.y, system.z * 0.35)
-      mesh.userData.systemId = system.systemId
-      systemsGroup.add(mesh)
-      systemMeshes.push(mesh)
+      const selected = system.systemId === selectedSystemId
+      const spriteUrl = starSecuritySpritePath(system.security)
+      const texture = await loadSpriteTexture(spriteUrl)
+      let object: THREE.Object3D
+      if (texture) {
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          depthWrite: false,
+        })
+        const sprite = new THREE.Sprite(material)
+        const size = selected ? 2.4 : 1.6
+        sprite.scale.set(size, size, 1)
+        object = sprite
+      } else {
+        const radius = selected ? 1.35 : 0.85
+        const geometry = new THREE.SphereGeometry(radius, 12, 12)
+        const material = new THREE.MeshBasicMaterial({ color: colorForSecurity(system.security) })
+        object = new THREE.Mesh(geometry, material)
+      }
+      object.position.set(system.x, system.y, system.z * 0.35)
+      object.userData.systemId = system.systemId
+      systemsGroup.add(object)
+      systemMeshes.push(object)
     }
   }
 
@@ -156,7 +200,9 @@ export function createStarMapRenderer(
   animationId = window.requestAnimationFrame(renderFrame)
 
   return {
-    setData,
+    setData: (systems, links, selectedSystemId) => {
+      void setData(systems, links, selectedSystemId)
+    },
     resize,
     dispose() {
       disposed = true
@@ -165,6 +211,9 @@ export function createStarMapRenderer(
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('wheel', onWheel)
+      for (const texture of spriteCache.values()) {
+        texture?.dispose()
+      }
       renderer.dispose()
     },
   }

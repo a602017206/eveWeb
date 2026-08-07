@@ -198,4 +198,14 @@ export default {
       structure: '建筑锚定演示失败。',
     },
   },
+  structure: {
+    title: '服务与强化',
+    runOps: '演示装配船坞并触发盾强化',
+    running: '建筑作战结算中…',
+    empty: '尚未演示服务依赖与强化战。',
+    opsSummary: '本体 {status} · 船坞 {yard} · 燃料 {fuel}',
+    error: {
+      ops: '建筑服务/强化演示失败。',
+    },
+  },
 } as const

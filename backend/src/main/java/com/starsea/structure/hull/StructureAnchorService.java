@@ -80,6 +80,13 @@ public class StructureAnchorService {
         return hull;
     }
 
+    public StructureHull markStatus(String structureId, StructureStatus status) {
+        StructureHull current = require(structureId);
+        StructureHull updated = current.withStatus(status);
+        hulls.put(structureId, updated);
+        return updated;
+    }
+
     public int hullCountForCommand(String commandId) {
         return byCommand.containsKey(commandId) ? 1 : 0;
     }

@@ -8,11 +8,13 @@ import { createStarMapRenderer, type StarMapRenderer } from '../../renderer/star
 import CombatTimeline from '../combat/CombatTimeline.vue'
 import EconomyPanel from '../economy/EconomyPanel.vue'
 import IndustryPanel from '../industry/IndustryPanel.vue'
+import StructureOpsPanel from '../structure/StructureOpsPanel.vue'
 import { useAssetsStore } from '../../stores/assets'
 import { useCombatStore } from '../../stores/combat'
 import { useEconomyStore } from '../../stores/economy'
 import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
+import { useStructureOpsStore } from '../../stores/structure-ops'
 import { useUniverseStore } from '../../stores/universe'
 import type { RouteProfile } from '../../api/navigation-api'
 
@@ -47,6 +49,8 @@ const {
   busy: economyBusy,
   errorCode: economyError,
 } = storeToRefs(economy)
+const structureOps = useStructureOpsStore()
+const { lastOps, busy: opsBusy, errorCode: opsError } = storeToRefs(structureOps)
 
 const callsign = ref('')
 const characterNameKey = ref('')
@@ -203,6 +207,14 @@ async function runAnchorDemo(): Promise<void> {
     // economyError banner
   }
 }
+
+async function runStructureOpsDemo(): Promise<void> {
+  try {
+    await structureOps.runOpsDemo()
+  } catch {
+    // opsError banner
+  }
+}
 </script>
 
 <template>
@@ -226,9 +238,9 @@ async function runAnchorDemo(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -317,6 +329,11 @@ async function runAnchorDemo(): Promise<void> {
         :structure="lastStructure"
         :busy="economyBusy"
       />
+
+      <button class="entry-cta" type="button" data-testid="structure-ops" @click="runStructureOpsDemo">
+        {{ $t('structure.runOps') }}
+      </button>
+      <StructureOpsPanel :ops="lastOps" :busy="opsBusy" />
 
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
     </aside>

@@ -42,3 +42,4 @@ pnpm-debug.log*
 **/logs/
 .DS_Store
 Thumbs.db
+tmp/
