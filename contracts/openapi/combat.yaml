@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: Starsea Combat API
+  version: 0.1.0
+paths:
+  /api/v1/combat/resolve:
+    post:
+      summary: Resolve one 6-second text combat tick (idempotent by commandId)
+      responses:
+        '200':
+          description: Combat result with explainable log
+        '400':
+          description: Invalid combatants or payload
+  /api/v1/combat/demo:
+    post:
+      summary: Run a canned local-pilot vs raider demo engagement
+      responses:
+        '200':
+          description: Demo combat result
+  /api/v1/combat/loot-grants/{commandId}:
+    get:
+      summary: Idempotent loot grant counter for a commandId
+      parameters:
+        - { in: path, name: commandId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Grant count

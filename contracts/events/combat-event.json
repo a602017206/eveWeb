@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CombatResolvedEvent",
+  "description": "Payload for eventType=combat.resolved after a 6-second text combat tick.",
+  "type": "object",
+  "required": ["commandId", "attackerId", "defenderId", "destroyed", "log", "loot", "insurancePayout"],
+  "properties": {
+    "commandId": { "type": "string" },
+    "attackerId": { "type": "string" },
+    "defenderId": { "type": "string" },
+    "destroyed": { "type": "boolean" },
+    "insurancePayout": { "type": "integer", "minimum": 0 },
+    "loot": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "modulesActivated": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "log": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "attacker": { "$ref": "#/$defs/combatantSnapshot" },
+    "defender": { "$ref": "#/$defs/combatantSnapshot" }
+  },
+  "$defs": {
+    "combatantSnapshot": {
+      "type": "object",
+      "required": ["id", "capacitor", "heat", "evacuateProgress", "shieldHp", "armorHp", "structureHp"],
+      "properties": {
+        "id": { "type": "string" },
+        "capacitor": { "type": "integer" },
+        "heat": { "type": "integer" },
+        "evacuateProgress": { "type": "integer" },
+        "shieldHp": { "type": "integer" },
+        "armorHp": { "type": "integer" },
+        "structureHp": { "type": "integer" }
+      }
+    }
+  }
+}
