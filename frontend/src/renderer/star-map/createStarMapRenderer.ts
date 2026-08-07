@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import type { SystemNode, TransitLink } from '../../api/universe-types'
-import { starSecuritySpritePath } from '../../assets/manifest/art-manifest'
+import { skyTexturePath, starSecuritySpritePath } from '../../assets/manifest/art-manifest'
 
 export interface StarMapSelection {
   systemId: string | null
@@ -37,6 +37,7 @@ export function createStarMapRenderer(
 
   const textureLoader = new THREE.TextureLoader()
   const spriteCache = new Map<string, THREE.Texture | null>()
+  let skyMesh: THREE.Mesh | null = null
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
   let systemMeshes: THREE.Object3D[] = []
@@ -75,6 +76,21 @@ export function createStarMapRenderer(
       )
     })
   }
+
+  void loadSpriteTexture(skyTexturePath('void')).then((texture) => {
+    if (!texture || disposed || skyMesh) {
+      return
+    }
+    texture.colorSpace = THREE.SRGBColorSpace
+    const geometry = new THREE.SphereGeometry(200, 32, 16)
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide,
+      depthWrite: false,
+    })
+    skyMesh = new THREE.Mesh(geometry, material)
+    scene.add(skyMesh)
+  })
 
   async function setData(
     systems: SystemNode[],
