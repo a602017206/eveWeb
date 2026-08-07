@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: Starsea Assets API
+  version: 0.1.0
+paths:
+  /api/v1/assets/catalog/hulls:
+    get:
+      summary: List P0 hull definitions (36)
+      responses:
+        '200':
+          description: Hull catalog
+  /api/v1/assets/catalog/modules:
+    get:
+      summary: List prototype module definitions (12)
+      responses:
+        '200':
+          description: Module catalog
+  /api/v1/assets/inventory/{ownerId}:
+    get:
+      summary: List inventory stacks for an owner
+      parameters:
+        - { in: path, name: ownerId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Inventory stacks
+  /api/v1/assets/inventory/deposit:
+    post:
+      summary: Deposit items into a container (dev/bootstrap)
+      responses:
+        '200':
+          description: Updated quantity
+        '409':
+          description: Inventory rejected
+  /api/v1/assets/ships/{shipInstanceId}/fit:
+    post:
+      summary: Fit a module with slot/power/skill checks
+      parameters:
+        - { in: path, name: shipInstanceId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Updated fitted ship
+        '409':
+          description: Fitting rejected without consuming inventory when validation fails
+  /api/v1/assets/ships/{shipInstanceId}/unfit:
+    post:
+      summary: Unfit a module back to HOLD
+      parameters:
+        - { in: path, name: shipInstanceId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Updated fitted ship
