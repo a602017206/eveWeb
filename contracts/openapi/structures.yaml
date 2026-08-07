@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info:
+  title: Starsea Structures API
+  version: 0.1.0
+paths:
+  /api/v1/structures/catalog:
+    get:
+      summary: List P0 structure hull class definitions
+      responses:
+        '200':
+          description: Structure catalog
+  /api/v1/structures/package:
+    post:
+      summary: Package a structure hull instance
+      responses:
+        '200':
+          description: Packaged hull
+  /api/v1/structures/{structureId}/anchor:
+    post:
+      summary: Begin anchoring with region eligibility checks
+      responses:
+        '200':
+          description: Anchoring hull
+        '409':
+          description: Region denied or bad status
+  /api/v1/structures/{structureId}/online:
+    post:
+      summary: Finish anchoring and enable P0 services
+      responses:
+        '200':
+          description: Online hull
+  /api/v1/structures/demo/anchor:
+    post:
+      summary: Demo package → anchor → online for a hull class
+      responses:
+        '200':
+          description: Online structure summary

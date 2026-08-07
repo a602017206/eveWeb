@@ -183,4 +183,19 @@ export default {
       pipeline: '产业演示管线失败。',
     },
   },
+  economy: {
+    title: '市场与建筑',
+    runTrade: '演示站内交易与运输合同',
+    runAnchor: '演示标准站锚定上线',
+    running: '经济演示结算中…',
+    empty: '尚未演示市场或建筑。',
+    catalogSummary: '本体目录 {count}',
+    tradeSummary: '成交 {fills} · 合同 {status} · 买方合金 {alloy}',
+    structureSummary: '{status} @ {system} · 服务 {services}',
+    error: {
+      catalog: '建筑目录加载失败。',
+      trade: '市场/合同演示失败。',
+      structure: '建筑锚定演示失败。',
+    },
+  },
 } as const

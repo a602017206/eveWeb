@@ -1,0 +1,41 @@
+openapi: 3.1.0
+info:
+  title: Starsea Economy API
+  version: 0.1.0
+paths:
+  /api/v1/economy/wallet/deposit:
+    post:
+      summary: Deposit credits into a pilot wallet (dev/bootstrap)
+      responses:
+        '200':
+          description: Updated balance
+  /api/v1/economy/market/sell:
+    post:
+      summary: Place a sell order locking hangar stock (station-local)
+      responses:
+        '200':
+          description: Sell order
+        '409':
+          description: Insufficient assets
+  /api/v1/economy/market/buy:
+    post:
+      summary: Immediate buy matching price then time priority within one station
+      responses:
+        '200':
+          description: Trade fills
+        '409':
+          description: Insufficient funds
+  /api/v1/economy/contracts:
+    post:
+      summary: Create transport contract locking cargo and deposit
+      responses:
+        '200':
+          description: Open contract
+        '409':
+          description: Insufficient deposit or cargo
+  /api/v1/economy/demo/trade-route:
+    post:
+      summary: Demo market match plus transport contract complete
+      responses:
+        '200':
+          description: Demo summary

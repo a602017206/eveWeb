@@ -183,4 +183,19 @@ export default {
       pipeline: 'Industry demo pipeline failed.',
     },
   },
+  economy: {
+    title: 'Market & structures',
+    runTrade: 'Demo station trade and haul contract',
+    runAnchor: 'Demo standard hull online',
+    running: 'Economy demo resolving…',
+    empty: 'No market or structure demo yet.',
+    catalogSummary: 'Hull catalog {count}',
+    tradeSummary: 'Fills {fills} · contract {status} · buyer alloy {alloy}',
+    structureSummary: '{status} @ {system} · services {services}',
+    error: {
+      catalog: 'Structure catalog failed to load.',
+      trade: 'Market/contract demo failed.',
+      structure: 'Structure anchor demo failed.',
+    },
+  },
 } as const

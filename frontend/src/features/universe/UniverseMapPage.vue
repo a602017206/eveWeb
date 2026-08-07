@@ -6,9 +6,11 @@ import { useRouter } from 'vue-router'
 import { findCharacter, readEntrySession } from '../entry/session'
 import { createStarMapRenderer, type StarMapRenderer } from '../../renderer/star-map/createStarMapRenderer'
 import CombatTimeline from '../combat/CombatTimeline.vue'
+import EconomyPanel from '../economy/EconomyPanel.vue'
 import IndustryPanel from '../industry/IndustryPanel.vue'
 import { useAssetsStore } from '../../stores/assets'
 import { useCombatStore } from '../../stores/combat'
+import { useEconomyStore } from '../../stores/economy'
 import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
 import { useUniverseStore } from '../../stores/universe'
@@ -37,6 +39,14 @@ const {
   busy: industryBusy,
   errorCode: industryError,
 } = storeToRefs(industry)
+const economy = useEconomyStore()
+const {
+  structureCatalog,
+  lastTrade,
+  lastStructure,
+  busy: economyBusy,
+  errorCode: economyError,
+} = storeToRefs(economy)
 
 const callsign = ref('')
 const characterNameKey = ref('')
@@ -88,6 +98,7 @@ onMounted(async () => {
     await navigation.syncLocation(centerSystemId.value)
     await assets.loadCatalog()
     await industry.loadCatalog()
+    await economy.loadStructures()
   } catch {
     // errorCode 已由 store 写入
   }
@@ -176,6 +187,22 @@ async function runIndustryPipeline(): Promise<void> {
     // industryError banner
   }
 }
+
+async function runTradeDemo(): Promise<void> {
+  try {
+    await economy.runTradeDemo()
+  } catch {
+    // economyError banner
+  }
+}
+
+async function runAnchorDemo(): Promise<void> {
+  try {
+    await economy.runAnchorDemo()
+  } catch {
+    // economyError banner
+  }
+}
 </script>
 
 <template>
@@ -199,9 +226,9 @@ async function runIndustryPipeline(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError || assetsError || combatError || industryError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || assetsError || combatError || industryError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -276,6 +303,19 @@ async function runIndustryPipeline(): Promise<void> {
         :nodes="industryNodes"
         :pipeline="lastPipeline"
         :busy="industryBusy"
+      />
+
+      <button class="entry-cta" type="button" data-testid="economy-trade" @click="runTradeDemo">
+        {{ $t('economy.runTrade') }}
+      </button>
+      <button class="entry-cta" type="button" data-testid="economy-anchor" @click="runAnchorDemo">
+        {{ $t('economy.runAnchor') }}
+      </button>
+      <EconomyPanel
+        :catalog="structureCatalog"
+        :trade="lastTrade"
+        :structure="lastStructure"
+        :busy="economyBusy"
       />
 
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
