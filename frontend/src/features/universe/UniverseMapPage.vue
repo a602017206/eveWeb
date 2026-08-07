@@ -5,6 +5,11 @@ import { useRouter } from 'vue-router'
 
 import { findCharacter, readEntrySession } from '../entry/session'
 import { createStarMapRenderer, type StarMapRenderer } from '../../renderer/star-map/createStarMapRenderer'
+import CombatTimeline from '../combat/CombatTimeline.vue'
+import IndustryPanel from '../industry/IndustryPanel.vue'
+import { useAssetsStore } from '../../stores/assets'
+import { useCombatStore } from '../../stores/combat'
+import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
 import { useUniverseStore } from '../../stores/universe'
 import type { RouteProfile } from '../../api/navigation-api'
@@ -12,8 +17,26 @@ import type { RouteProfile } from '../../api/navigation-api'
 const router = useRouter()
 const universe = useUniverseStore()
 const navigation = useNavigationStore()
+const assets = useAssetsStore()
 const { systems, links, selectedSystem, loading, errorCode, centerSystemId } = storeToRefs(universe)
 const { route, routeProfile, selectedLinkMass, lastTransit, fuelUnits, busy, errorCode: navError } = storeToRefs(navigation)
+const {
+  hulls,
+  holdModules,
+  fittedShip,
+  busy: assetsBusy,
+  errorCode: assetsError,
+} = storeToRefs(assets)
+const combat = useCombatStore()
+const { lastResult: combatResult, busy: combatBusy, errorCode: combatError } = storeToRefs(combat)
+const industry = useIndustryStore()
+const {
+  blueprints: industryBlueprints,
+  nodes: industryNodes,
+  lastPipeline,
+  busy: industryBusy,
+  errorCode: industryError,
+} = storeToRefs(industry)
 
 const callsign = ref('')
 const characterNameKey = ref('')
@@ -63,6 +86,8 @@ onMounted(async () => {
   try {
     await universe.loadFullMap()
     await navigation.syncLocation(centerSystemId.value)
+    await assets.loadCatalog()
+    await industry.loadCatalog()
   } catch {
     // errorCode 已由 store 写入
   }
@@ -119,6 +144,38 @@ async function jumpFirstHop(): Promise<void> {
     // navError banner
   }
 }
+
+async function bootstrapShip(): Promise<void> {
+  try {
+    await assets.bootstrapStarterKit()
+  } catch {
+    // assetsError banner
+  }
+}
+
+async function fitStarterBeam(): Promise<void> {
+  try {
+    await assets.fitBeamToHighZero(['skill.frigate.yaohuan.1', 'skill.weapon.beam.1'])
+  } catch {
+    // assetsError banner
+  }
+}
+
+async function runCombatDemo(): Promise<void> {
+  try {
+    await combat.runDemo()
+  } catch {
+    // combatError banner
+  }
+}
+
+async function runIndustryPipeline(): Promise<void> {
+  try {
+    await industry.runDemoPipeline()
+  } catch {
+    // industryError banner
+  }
+}
 </script>
 
 <template>
@@ -142,9 +199,9 @@ async function jumpFirstHop(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -193,6 +250,34 @@ async function jumpFirstHop(): Promise<void> {
       <p v-if="lastTransit" class="universe-shell__meta">
         {{ $t('navigation.lastTransit', { from: lastTransit.fromSystemId, to: lastTransit.toSystemId }) }}
       </p>
+
+      <h2>{{ $t('assets.title') }}</h2>
+      <p class="universe-shell__meta">{{ $t('assets.catalogSummary', { hulls: hulls.length, modules: holdModules.length }) }}</p>
+      <button class="entry-cta" type="button" data-testid="bootstrap-ship" @click="bootstrapShip">
+        {{ $t('assets.bootstrap') }}
+      </button>
+      <button class="entry-cta" type="button" data-testid="fit-beam" @click="fitStarterBeam">
+        {{ $t('assets.fitBeam') }}
+      </button>
+      <p v-if="fittedShip" data-testid="fitted-summary">
+        {{ $t('assets.fitted', { count: fittedShip.modules.length, pg: fittedShip.usedPowerGrid }) }}
+      </p>
+
+      <button class="entry-cta" type="button" data-testid="combat-demo" @click="runCombatDemo">
+        {{ $t('combat.runDemo') }}
+      </button>
+      <CombatTimeline :result="combatResult" :busy="combatBusy" />
+
+      <button class="entry-cta" type="button" data-testid="industry-pipeline" @click="runIndustryPipeline">
+        {{ $t('industry.runPipeline') }}
+      </button>
+      <IndustryPanel
+        :blueprints-count="industryBlueprints.length"
+        :nodes="industryNodes"
+        :pipeline="lastPipeline"
+        :busy="industryBusy"
+      />
+
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
     </aside>
   </main>

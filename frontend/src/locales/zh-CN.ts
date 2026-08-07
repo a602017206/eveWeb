@@ -148,4 +148,39 @@ export default {
       noRoute: '没有可跃迁航线。',
     },
   },
+  assets: {
+    title: '舰船与货舱',
+    catalogSummary: '船体目录 {hulls} · 货舱模块 {modules}',
+    bootstrap: '领取新手船体与光束模块',
+    fitBeam: '装配光束到高槽 0',
+    fitted: '已装模块 {count} · 功率 {pg}',
+    error: {
+      catalog: '资产目录加载失败。',
+      bootstrap: '领取初始资产失败。',
+      fit: '装配被拒绝（槽位/功率/技能或库存）。',
+    },
+  },
+  combat: {
+    title: '文字战斗',
+    runDemo: '模拟一回合交战',
+    resolving: '结算中…',
+    empty: '尚未交战。发起模拟以查看可解释战报。',
+    survived: '目标尚存 · 盾 {shield} / 甲 {armor} / 结构 {structure}',
+    destroyed: '目标击毁 · 保险 {payout} · 残骸物品 {loot}',
+    error: {
+      resolve: '战斗结算失败。',
+    },
+  },
+  industry: {
+    title: 'T1 产业',
+    runPipeline: '演示采矿→精炼→制造',
+    running: '产业管线结算中…',
+    empty: '尚未跑通产业链路。',
+    catalogSummary: '蓝图 {blueprints} · 资源点 {nodes}',
+    pipelineSummary: '采得 {ore} · 机库光束 {beam} · 事件 {events}',
+    error: {
+      catalog: '产业目录加载失败。',
+      pipeline: '产业演示管线失败。',
+    },
+  },
 } as const

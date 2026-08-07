@@ -148,4 +148,39 @@ export default {
       noRoute: 'No transit route available.',
     },
   },
+  assets: {
+    title: 'Ship & cargo',
+    catalogSummary: 'Hull catalog {hulls} · hold modules {modules}',
+    bootstrap: 'Claim starter hull and beam modules',
+    fitBeam: 'Fit beam to high slot 0',
+    fitted: 'Fitted modules {count} · PG {pg}',
+    error: {
+      catalog: 'Asset catalog failed to load.',
+      bootstrap: 'Starter assets claim failed.',
+      fit: 'Fit rejected (slot/power/skill or inventory).',
+    },
+  },
+  combat: {
+    title: 'Text combat',
+    runDemo: 'Simulate one combat tick',
+    resolving: 'Resolving…',
+    empty: 'No engagement yet. Run a demo for an explainable log.',
+    survived: 'Target alive · shield {shield} / armor {armor} / structure {structure}',
+    destroyed: 'Target destroyed · insurance {payout} · wreck items {loot}',
+    error: {
+      resolve: 'Combat resolution failed.',
+    },
+  },
+  industry: {
+    title: 'T1 industry',
+    runPipeline: 'Demo mine → refine → build',
+    running: 'Industry pipeline resolving…',
+    empty: 'Industry pipeline not run yet.',
+    catalogSummary: 'Blueprints {blueprints} · nodes {nodes}',
+    pipelineSummary: 'Mined {ore} · hangar beams {beam} · events {events}',
+    error: {
+      catalog: 'Industry catalog failed to load.',
+      pipeline: 'Industry demo pipeline failed.',
+    },
+  },
 } as const

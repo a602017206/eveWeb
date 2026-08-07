@@ -1,0 +1,63 @@
+openapi: 3.1.0
+info:
+  title: Starsea Industry API
+  version: 0.1.0
+paths:
+  /api/v1/industry/blueprints:
+    get:
+      summary: List T1 blueprint type definitions
+      responses:
+        '200':
+          description: Blueprint catalog
+  /api/v1/industry/nodes:
+    get:
+      summary: List asteroid belts and gas clouds
+      responses:
+        '200':
+          description: Resource nodes
+  /api/v1/industry/jobs/start:
+    post:
+      summary: Start manufacturing job (locks materials; idempotent by commandId)
+      responses:
+        '200':
+          description: Running job
+        '409':
+          description: Missing blueprint, facility, or materials
+  /api/v1/industry/jobs/{jobId}/pause:
+    post:
+      summary: Pause job without unlocking locked inputs
+      responses:
+        '200':
+          description: Paused job
+  /api/v1/industry/jobs/{jobId}/complete:
+    post:
+      summary: Mark job ready for claim (writes outbox)
+      responses:
+        '200':
+          description: Ready job
+  /api/v1/industry/jobs/{jobId}/claim:
+    post:
+      summary: Claim output into hangar (idempotent; writes outbox)
+      responses:
+        '200':
+          description: Claimed job
+  /api/v1/industry/refine:
+    post:
+      summary: Refine ore with industrial fuel
+      responses:
+        '200':
+          description: Refined bill of materials
+  /api/v1/industry/mining/cycle:
+    post:
+      summary: Run one mining or gas harvest cycle
+      responses:
+        '200':
+          description: Cycle yield
+        '409':
+          description: Depleted or missing node
+  /api/v1/industry/demo/pipeline:
+    post:
+      summary: Demo mine → refine → manufacture → claim pipeline
+      responses:
+        '200':
+          description: Pipeline summary

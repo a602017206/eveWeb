@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IndustryJobClaimedEvent",
+  "description": "Payload for eventType=industry.job.claimed after manufacturing claim.",
+  "type": "object",
+  "required": ["jobId", "ownerId", "outputItemId", "outputQuantity"],
+  "properties": {
+    "jobId": { "type": "string" },
+    "ownerId": { "type": "string" },
+    "outputItemId": { "type": "string" },
+    "outputQuantity": { "type": "integer", "minimum": 1 },
+    "facilityId": { "type": "string" }
+  }
+}
