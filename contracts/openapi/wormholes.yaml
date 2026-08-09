@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: Starsea Wormhole & Pirate API
+  version: 0.1.0
+paths:
+  /api/v1/wormholes/systems:
+    get:
+      summary: List 10 wormhole systems (sovereignty always false)
+      responses:
+        '200':
+          description: Wormhole system index
+  /api/v1/wormholes/entrances:
+    get:
+      summary: Public entrance index; destinations only for discoveries
+      parameters:
+        - name: pilotId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Entrance views without leaking undiscovered destinations
+  /api/v1/wormholes/entrances/{entranceId}/discover:
+    post:
+      summary: Record discovery for pilot (idempotent by commandId)
+      responses:
+        '200':
+          description: Full entrance view for discoverer
+  /api/v1/wormholes/entrances/{entranceId}/transit:
+    post:
+      summary: Transit through wormhole; atomic mass consume
+      responses:
+        '200':
+          description: Transit result
+        '409':
+          description: Mass cap, budget, collapsed, or not discovered
+  /api/v1/wormholes/pirates/boss-kill:
+    post:
+      summary: Resolve pirate boss drop (blueprint + part)
+      responses:
+        '200':
+          description: Drop result
+  /api/v1/wormholes/demo/rift:
+    post:
+      summary: Demo refresh → discover → transit → deny sovereignty → boss drop
+      responses:
+        '200':
+          description: Rift demo summary

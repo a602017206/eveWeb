@@ -221,4 +221,17 @@ export default {
       scout: 'Skill/exploration demo failed.',
     },
   },
+  wormhole: {
+    title: 'Wormholes & pirates',
+    runRift: 'Demo rift refresh · transit · deny sov · pirate drop',
+    running: 'Rift demo resolving…',
+    empty: 'No wormhole or pirate demo yet.',
+    riftSummary: 'WH systems {systems} · active {active} · to {dest} · mass {mass}',
+    sovereigntyDenied: 'Sovereignty rejected (wormholes are not claimable).',
+    sovereigntyUnexpected: 'Warning: sovereignty was not denied.',
+    pirateDrop: 'Pirate drop {bp} + {part}',
+    error: {
+      rift: 'Wormhole/pirate demo failed.',
+    },
+  },
 } as const

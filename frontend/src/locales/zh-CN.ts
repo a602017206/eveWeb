@@ -221,4 +221,17 @@ export default {
       scout: '技能/探索演示失败。',
     },
   },
+  wormhole: {
+    title: '虫洞与海盗',
+    runRift: '演示裂隙刷新·通行·禁主权·海盗掉落',
+    running: '裂隙演示结算中…',
+    empty: '尚未演示虫洞入口与海盗掉落。',
+    riftSummary: '虫洞系 {systems} · 活跃入口 {active} · 目的地 {dest} · 余质 {mass}',
+    sovereigntyDenied: '主权命令已拒绝（虫洞不可主权化）。',
+    sovereigntyUnexpected: '警告：主权校验未拒绝。',
+    pirateDrop: '海盗掉落 {bp} + {part}',
+    error: {
+      rift: '虫洞/海盗演示失败。',
+    },
+  },
 } as const

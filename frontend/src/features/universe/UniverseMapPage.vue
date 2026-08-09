@@ -10,6 +10,7 @@ import EconomyPanel from '../economy/EconomyPanel.vue'
 import ExplorationPanel from '../exploration/ExplorationPanel.vue'
 import IndustryPanel from '../industry/IndustryPanel.vue'
 import StructureOpsPanel from '../structure/StructureOpsPanel.vue'
+import WormholePanel from '../wormhole/WormholePanel.vue'
 import { useAssetsStore } from '../../stores/assets'
 import { useCombatStore } from '../../stores/combat'
 import { useEconomyStore } from '../../stores/economy'
@@ -18,6 +19,7 @@ import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
 import { useStructureOpsStore } from '../../stores/structure-ops'
 import { useUniverseStore } from '../../stores/universe'
+import { useWormholeStore } from '../../stores/wormhole'
 import type { RouteProfile } from '../../api/navigation-api'
 
 const router = useRouter()
@@ -55,6 +57,8 @@ const structureOps = useStructureOpsStore()
 const { lastOps, busy: opsBusy, errorCode: opsError } = storeToRefs(structureOps)
 const exploration = useExplorationStore()
 const { lastScout, busy: scoutBusy, errorCode: scoutError } = storeToRefs(exploration)
+const wormhole = useWormholeStore()
+const { lastRift, busy: riftBusy, errorCode: riftError } = storeToRefs(wormhole)
 const callsign = ref('')
 const characterNameKey = ref('')
 const characterLabelKey = computed(() => characterNameKey.value || 'app.title')
@@ -226,6 +230,14 @@ async function runScoutDemo(): Promise<void> {
     // scoutError banner
   }
 }
+
+async function runRiftDemo(): Promise<void> {
+  try {
+    await wormhole.runRift()
+  } catch {
+    // riftError banner
+  }
+}
 </script>
 
 <template>
@@ -249,9 +261,9 @@ async function runScoutDemo(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy || riftBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -350,6 +362,11 @@ async function runScoutDemo(): Promise<void> {
         {{ $t('exploration.runScout') }}
       </button>
       <ExplorationPanel :scout="lastScout" :busy="scoutBusy" />
+
+      <button class="entry-cta" type="button" data-testid="wormhole-rift" @click="runRiftDemo">
+        {{ $t('wormhole.runRift') }}
+      </button>
+      <WormholePanel :rift="lastRift" :busy="riftBusy" />
 
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
     </aside>
