@@ -11,6 +11,7 @@ import ExplorationPanel from '../exploration/ExplorationPanel.vue'
 import IndustryPanel from '../industry/IndustryPanel.vue'
 import StructureOpsPanel from '../structure/StructureOpsPanel.vue'
 import SovereigntyPanel from '../sovereignty/SovereigntyPanel.vue'
+import ReleasePanel from '../release/ReleasePanel.vue'
 import WormholePanel from '../wormhole/WormholePanel.vue'
 import { useAssetsStore } from '../../stores/assets'
 import { useCombatStore } from '../../stores/combat'
@@ -18,6 +19,7 @@ import { useEconomyStore } from '../../stores/economy'
 import { useExplorationStore } from '../../stores/exploration'
 import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
+import { useReleaseStore } from '../../stores/release'
 import { useSovereigntyStore } from '../../stores/sovereignty'
 import { useStructureOpsStore } from '../../stores/structure-ops'
 import { useUniverseStore } from '../../stores/universe'
@@ -63,6 +65,8 @@ const wormhole = useWormholeStore()
 const { lastRift, busy: riftBusy, errorCode: riftError } = storeToRefs(wormhole)
 const sovereignty = useSovereigntyStore()
 const { lastClaim, busy: sovBusy, errorCode: sovError } = storeToRefs(sovereignty)
+const release = useReleaseStore()
+const { lastDemo: releaseDemo, busy: releaseBusy, errorCode: releaseError } = storeToRefs(release)
 
 const callsign = ref('')
 const characterNameKey = ref('')
@@ -251,6 +255,14 @@ async function runSovereigntyDemo(): Promise<void> {
     // sovError banner
   }
 }
+
+async function runReleaseDemo(): Promise<void> {
+  try {
+    await release.runGatesDemo()
+  } catch {
+    // releaseError banner
+  }
+}
 </script>
 
 <template>
@@ -274,9 +286,9 @@ async function runSovereigntyDemo(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy || riftBusy || sovBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy || riftBusy || sovBusy || releaseBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -385,6 +397,11 @@ async function runSovereigntyDemo(): Promise<void> {
         {{ $t('sovereignty.runClaim') }}
       </button>
       <SovereigntyPanel :claim="lastClaim" :busy="sovBusy" />
+
+      <button class="entry-cta" type="button" data-testid="release-gates" @click="runReleaseDemo">
+        {{ $t('release.runDemo') }}
+      </button>
+      <ReleasePanel :demo="releaseDemo" :busy="releaseBusy" />
 
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
     </aside>

@@ -247,4 +247,19 @@ export default {
       claim: 'Sovereignty/planetary demo failed.',
     },
   },
+  release: {
+    title: 'Release gates',
+    runDemo: 'Demo performance · P2/P3 · AI disabled',
+    running: 'Release gates resolving…',
+    empty: 'Release gate demo not run yet.',
+    demoSummary: 'Perf {perf} · P2 {p2} · P3 {p3} · AI {ai}',
+    pass: 'pass',
+    fail: 'fail',
+    open: 'unlocked',
+    locked: 'locked',
+    audits: 'AI audit entries {count}',
+    error: {
+      demo: 'Release gate demo failed.',
+    },
+  },
 } as const

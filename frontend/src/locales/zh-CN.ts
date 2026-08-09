@@ -247,4 +247,19 @@ export default {
       claim: '主权/行星演示失败。',
     },
   },
+  release: {
+    title: '发布门禁',
+    runDemo: '演示性能门禁·P2/P3·AI禁用',
+    running: '发布门禁结算中…',
+    empty: '尚未跑通发布门禁演示。',
+    demoSummary: '性能 {perf} · P2 {p2} · P3 {p3} · AI {ai}',
+    pass: '通过',
+    fail: '未通过',
+    open: '已解锁',
+    locked: '锁定',
+    audits: 'AI 审计条目 {count}',
+    error: {
+      demo: '发布门禁演示失败。',
+    },
+  },
 } as const

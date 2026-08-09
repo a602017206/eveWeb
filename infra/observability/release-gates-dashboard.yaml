@@ -1,0 +1,22 @@
+# Grafana / Prometheus placeholders for release gates (Task 14).
+# Import into Grafana as a dashboard JSON stub; metrics names match probes.
+
+title: Starsea Release Gates
+panels:
+  - title: Command P95 ms
+    target: starsea_command_p95_ms
+    threshold: 300
+  - title: Star map FPS
+    target: starsea_starmap_fps
+    threshold: 45
+  - title: HUD viewport ratio
+    target: starsea_hud_viewport_ratio
+    threshold: 0.25
+  - title: First paint ms
+    target: starsea_first_paint_ms
+    threshold: 3000
+  - title: P2 unlocked
+    target: starsea_content_tier_p2
+  - title: AI disabled
+    target: starsea_ai_enabled
+    expected: 0

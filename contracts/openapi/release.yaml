@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info:
+  title: Starsea Release Gates & AI API
+  version: 0.1.0
+paths:
+  /api/v1/release/performance/evaluate:
+    post:
+      summary: Evaluate first-paint / P95 / FPS / HUD budgets
+      responses:
+        '200':
+          description: Performance report
+  /api/v1/release/gates:
+    get:
+      summary: Content tier unlock status
+      responses:
+        '200':
+          description: Gate status
+  /api/v1/release/gates/metrics:
+    post:
+      summary: Record release metrics used for P2/P3 unlock
+      responses:
+        '200':
+          description: Updated unlock flags
+  /api/v1/release/ai/suggest:
+    post:
+      summary: Narrative suggestion (disabled by default)
+      responses:
+        '200':
+          description: Suggestion
+        '409':
+          description: AI disabled or rejected
+  /api/v1/release/demo/gates:
+    post:
+      summary: Demo performance pass + unlock metrics + AI disabled
+      responses:
+        '200':
+          description: Release demo summary
