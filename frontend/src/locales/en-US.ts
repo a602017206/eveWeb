@@ -234,4 +234,17 @@ export default {
       rift: 'Wormhole/pirate demo failed.',
     },
   },
+  sovereignty: {
+    title: 'Sovereignty & planetary',
+    runClaim: 'Demo survey claim · maintenance · planetary uplink',
+    running: 'Sovereignty demo resolving…',
+    empty: 'No null-sec claim or planetary uplink yet.',
+    claimSummary: '{system} · {status} · maint {phase} · uplink {item}×{qty}',
+    noFreeAssets: 'Sovereignty minted no free assets (ISK={isk}).',
+    wormholeDenied: 'Wormhole claim denied.',
+    wormholeUnexpected: 'Warning: wormhole claim was not denied.',
+    error: {
+      claim: 'Sovereignty/planetary demo failed.',
+    },
+  },
 } as const

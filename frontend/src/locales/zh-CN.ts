@@ -234,4 +234,17 @@ export default {
       rift: '虫洞/海盗演示失败。',
     },
   },
+  sovereignty: {
+    title: '主权与行星',
+    runClaim: '演示勘测占领·维护降级·行星上行',
+    running: '主权演示结算中…',
+    empty: '尚未演示 00 主权与行星上行。',
+    claimSummary: '{system} · {status} · 维护 {phase} · 上行 {item}×{qty}',
+    noFreeAssets: '主权未发放免费资产（ISK={isk}）。',
+    wormholeDenied: '虫洞占领已拒绝。',
+    wormholeUnexpected: '警告：虫洞占领未被拒绝。',
+    error: {
+      claim: '主权/行星演示失败。',
+    },
+  },
 } as const

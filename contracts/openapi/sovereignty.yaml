@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Starsea Sovereignty & Planetary API
+  version: 0.1.0
+paths:
+  /api/v1/sovereignty/survey:
+    post:
+      summary: Complete survey control cycle for a fleet/system
+      responses:
+        '200':
+          description: Survey recorded
+        '409':
+          description: Region or wormhole denied
+  /api/v1/sovereignty/claim:
+    post:
+      summary: Claim null/far system after survey (idempotent)
+      responses:
+        '200':
+          description: Claim held
+        '409':
+          description: Region denied, survey required, or already claimed
+  /api/v1/sovereignty/planetary/uplink:
+    post:
+      summary: Uplink planetary materials via orbital logistics
+      responses:
+        '200':
+          description: Uplink result
+        '409':
+          description: No orbital link or depleted
+  /api/v1/sovereignty/demo/claim:
+    post:
+      summary: Demo survey → claim → maintenance tick → planetary uplink → deny wormhole
+      responses:
+        '200':
+          description: Sovereignty demo summary
