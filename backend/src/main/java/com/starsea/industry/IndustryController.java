@@ -22,6 +22,7 @@ class IndustryController {
     private final BlueprintResearchService blueprints;
     private final ManufacturingJobService jobs;
     private final MiningCycleService mining;
+    private final InventionJobService invention;
     private final InMemoryInventoryLedger inventory;
     private final InMemoryIndustryOutbox outbox;
 
@@ -30,6 +31,7 @@ class IndustryController {
             BlueprintResearchService blueprints,
             ManufacturingJobService jobs,
             MiningCycleService mining,
+            InventionJobService invention,
             InMemoryInventoryLedger inventory,
             InMemoryIndustryOutbox outbox
     ) {
@@ -37,6 +39,7 @@ class IndustryController {
         this.blueprints = blueprints;
         this.jobs = jobs;
         this.mining = mining;
+        this.invention = invention;
         this.inventory = inventory;
         this.outbox = outbox;
     }
@@ -140,6 +143,16 @@ class IndustryController {
         );
     }
 
+    @PostMapping("/invent")
+    InventionResult invent(@RequestBody InventRequest request) {
+        return invention.invent(
+                request.ownerId(),
+                request.recipeId(),
+                request.seed(),
+                commandId(request.commandId())
+        );
+    }
+
     @PostMapping("/demo/pipeline")
     Map<String, Object> demoPipeline(@RequestBody(required = false) DemoRequest request) {
         String ownerId = request == null || request.ownerId() == null ? "local-pilot" : request.ownerId();
@@ -217,5 +230,8 @@ class IndustryController {
     }
 
     record DemoRequest(String ownerId, String commandId) {
+    }
+
+    record InventRequest(String ownerId, String recipeId, long seed, String commandId) {
     }
 }

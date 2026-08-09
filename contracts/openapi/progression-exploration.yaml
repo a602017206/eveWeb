@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: Starsea Progression & Exploration API
+  version: 0.1.0
+paths:
+  /api/v1/progression/skills:
+    get:
+      summary: List skill catalog (1–5 level definitions)
+      responses:
+        '200':
+          description: Skill definitions
+  /api/v1/progression/train:
+    post:
+      summary: Enqueue single-queue skill training (idempotent by commandId)
+      responses:
+        '200':
+          description: Training entry
+        '409':
+          description: Prerequisite, level cap, or queue busy
+  /api/v1/progression/pilots/{pilotId}/complete-due:
+    post:
+      summary: Complete due training once (ledger prevents double grant across restart)
+      responses:
+        '200':
+          description: Completion result
+  /api/v1/exploration/signatures:
+    get:
+      summary: List seeded signature ids (no coordinates)
+      responses:
+        '200':
+          description: Signature index without warp points
+  /api/v1/exploration/scan:
+    post:
+      summary: Progressive probe scan; explorer hull bonus
+      responses:
+        '200':
+          description: Scan progress (type at 25%, coords at 100%)
+  /api/v1/exploration/hack:
+    post:
+      summary: Data/relic site hack after full scan (idempotent)
+      responses:
+        '200':
+          description: Loot result
+        '409':
+          description: Pilot has not fully scanned
+  /api/v1/exploration/demo/scout:
+    post:
+      summary: Demo train probe → scan → hack → T2 invention
+      responses:
+        '200':
+          description: Scout demo summary
+  /api/v1/industry/invent:
+    post:
+      summary: Run T2 invention (consumes inputs on success and failure)
+      responses:
+        '200':
+          description: Invention result
+        '409':
+          description: Missing materials or unknown recipe

@@ -208,4 +208,17 @@ export default {
       ops: '建筑服务/强化演示失败。',
     },
   },
+  exploration: {
+    title: '技能与探索',
+    runScout: '演示训练·扫描·开罐·T2发明',
+    running: '探索演示结算中…',
+    empty: '尚未演示技能训练与探针扫描。',
+    scoutSummary:
+      '{skill} Lv{level} · 扫描 {progress}% · {type} · 发明 {invent} · T2图纸 {t2}',
+    warp: '跃迁坐标 {coords}',
+    loot: '站点收获 {item}',
+    error: {
+      scout: '技能/探索演示失败。',
+    },
+  },
 } as const

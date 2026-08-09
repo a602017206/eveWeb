@@ -35,4 +35,9 @@ class IndustryConfiguration {
     MiningCycleService miningCycleService(InMemoryInventoryLedger inventory) {
         return new MiningCycleService(inventory, IndustrySeed.belts());
     }
+
+    @Bean
+    InventionJobService inventionJobService(InMemoryInventoryLedger inventory) {
+        return new InventionJobService(inventory, InventionCatalog.p0());
+    }
 }

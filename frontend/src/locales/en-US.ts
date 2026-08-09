@@ -208,4 +208,17 @@ export default {
       ops: 'Structure service/reinforcement demo failed.',
     },
   },
+  exploration: {
+    title: 'Skills & exploration',
+    runScout: 'Demo train · scan · hack · T2 invent',
+    running: 'Exploration demo resolving…',
+    empty: 'No skill training or probe scan yet.',
+    scoutSummary:
+      '{skill} Lv{level} · scan {progress}% · {type} · invent {invent} · T2 BP {t2}',
+    warp: 'Warp {coords}',
+    loot: 'Site loot {item}',
+    error: {
+      scout: 'Skill/exploration demo failed.',
+    },
+  },
 } as const
