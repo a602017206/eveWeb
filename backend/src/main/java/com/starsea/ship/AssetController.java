@@ -64,6 +64,24 @@ class AssetController {
         );
     }
 
+    @PostMapping("/inventory/transfer")
+    Map<String, Object> transfer(@RequestBody TransferRequest request) {
+        inventoryLedger.transfer(
+                request.ownerId(),
+                request.fromContainer(),
+                request.toContainer(),
+                request.itemId(),
+                request.quantity()
+        );
+        return Map.of(
+                "ownerId", request.ownerId(),
+                "itemId", request.itemId(),
+                "fromContainer", request.fromContainer(),
+                "toContainer", request.toContainer(),
+                "quantity", request.quantity()
+        );
+    }
+
     @PostMapping("/ships/{shipInstanceId}/fit")
     FittedShip fit(@PathVariable String shipInstanceId, @RequestBody FitRequest request) {
         return shipFittingService.fit(
@@ -109,6 +127,15 @@ class AssetController {
             String itemId,
             long quantity,
             String blueprintOrConfigId
+    ) {
+    }
+
+    record TransferRequest(
+            String ownerId,
+            String fromContainer,
+            String toContainer,
+            String itemId,
+            long quantity
     ) {
     }
 

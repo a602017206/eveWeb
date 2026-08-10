@@ -36,7 +36,7 @@ onMounted(() => {
 })
 
 function enterUniverse(): void {
-  void router.push({ name: 'universe' })
+  void router.push({ name: 'game' })
 }
 </script>
 

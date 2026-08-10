@@ -7,7 +7,7 @@ import App from '../../App.vue'
 import CharacterSelectPage from './CharacterSelectPage.vue'
 import LaunchPage from './LaunchPage.vue'
 import LoginPage from './LoginPage.vue'
-import UniverseMapPage from '../universe/UniverseMapPage.vue'
+import SystemSpacePage from '../game/SystemSpacePage.vue'
 import { createStarseaI18n } from '../../locales'
 import { clearEntrySession, writeEntrySession } from './session'
 
@@ -27,6 +27,96 @@ function mockReducedMotion(): void {
   })
 }
 
+function mockCanvas(): void {
+  HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+    clearRect: vi.fn(),
+    fillRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    fillText: vi.fn(),
+    createRadialGradient: vi.fn().mockReturnValue({ addColorStop: vi.fn() }),
+    setTransform: vi.fn(),
+  }) as unknown as typeof HTMLCanvasElement.prototype.getContext
+
+  class ResizeObserverStub {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+}
+
+function mockGameApis(): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/api/v1/universe/systems')) {
+        return {
+          ok: true,
+          json: async () => ({
+            centerSystemId: 'ALL',
+            systems: [{ systemId: 'sys-core-01', nameKey: 'universe.system.core01', security: 0.9, regionTier: 'CORE_HIGH', x: 0, y: 0, z: 0 }],
+            links: [],
+          }),
+        }
+      }
+      if (url.includes('/api/v1/universe/sectors')) {
+        return {
+          ok: true,
+          json: async () => ({
+            centerSystemId: 'sys-core-01',
+            systems: [{ systemId: 'sys-core-01', nameKey: 'universe.system.core01', security: 0.9, regionTier: 'CORE_HIGH', x: 0, y: 0, z: 0 }],
+            links: [],
+          }),
+        }
+      }
+      if (url.includes('/local-space/pilots/')) {
+        return {
+          ok: true,
+          json: async () => ({
+            pilotId: 'local-pilot',
+            systemId: 'sys-core-01',
+            status: 'IN_SPACE',
+            x: 20,
+            y: 10,
+            nearCelestialId: 'cel-station-sys-core-01',
+            dockedStructureId: null,
+            activeShipId: 'local-ship-1',
+          }),
+        }
+      }
+      if (url.includes('/celestials')) {
+        return {
+          ok: true,
+          json: async () => [
+            {
+              celestialId: 'cel-station-sys-core-01',
+              systemId: 'sys-core-01',
+              kind: 'STATION',
+              nameKey: 'local.celestial.station.harbor',
+              x: 0,
+              y: 0,
+              structureId: 'station-core-01',
+              resourceNodeId: null,
+              services: ['DOCKING'],
+            },
+          ],
+        }
+      }
+      if (url.includes('/navigation/pilots/')) {
+        return { ok: true, json: async () => ({ pilotId: 'local-pilot', systemId: 'sys-core-01' }) }
+      }
+      return { ok: true, json: async () => ({}) }
+    }),
+  )
+}
+
 async function mountFlow(initialPath = '/login') {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -35,7 +125,8 @@ async function mountFlow(initialPath = '/login') {
       { path: '/login', name: 'login', component: LoginPage },
       { path: '/characters', name: 'characters', component: CharacterSelectPage },
       { path: '/launch', name: 'launch', component: LaunchPage },
-      { path: '/universe', name: 'universe', component: UniverseMapPage },
+      { path: '/game', name: 'game', component: SystemSpacePage },
+      { path: '/universe', redirect: { name: 'game', query: { map: '1' } } },
     ],
   })
   await router.push(initialPath)
@@ -52,6 +143,8 @@ describe('entry flow', () => {
   beforeEach(() => {
     clearEntrySession()
     mockReducedMotion()
+    mockCanvas()
+    mockGameApis()
   })
 
   it('shows the brand on the login page', async () => {
@@ -59,7 +152,7 @@ describe('entry flow', () => {
     expect(wrapper.get('[data-testid="brand-title"]').text()).toContain('星海纪元')
   })
 
-  it('walks login → characters → launch → universe', async () => {
+  it('walks login → characters → launch → game', async () => {
     const { wrapper, router } = await mountFlow('/login')
 
     await wrapper.get('[data-testid="callsign-input"]').setValue('寒潮航迹')
@@ -74,8 +167,8 @@ describe('entry flow', () => {
 
     await wrapper.get('[data-testid="launch-enter"]').trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('universe')
-    expect(wrapper.find('[data-testid="universe-page"]').exists()).toBe(true)
+    expect(router.currentRoute.value.name).toBe('game')
+    expect(wrapper.find('[data-testid="game-page"]').exists()).toBe(true)
   })
 
   it('rejects an empty callsign', async () => {

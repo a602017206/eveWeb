@@ -38,14 +38,41 @@ public class ShipFittingService {
             }
             return existing;
         }
-        if (ledger.quantity(ownerId, "HANGAR", hullId) < 1
-                && ledger.quantity(ownerId, "HOLD", hullId) < 1) {
+        if (!hasHull(ownerId, shipInstanceId, hullId)) {
             throw new FittingRejectedException("NO_HULL", "Hull not in hangar/hold: " + hullId);
         }
         catalog.requireHull(hullId);
         FittedShip created = new FittedShip(ownerId, shipInstanceId, hullId, List.of(), 0, 0);
         ships.put(shipInstanceId, created);
         return created;
+    }
+
+    private boolean hasHull(String ownerId, String shipInstanceId, String hullId) {
+        if (ledger.quantity(ownerId, "HANGAR", hullId) >= 1 || ledger.quantity(ownerId, "HOLD", hullId) >= 1) {
+            return true;
+        }
+        if (ledger.quantity(ownerId, "HOLD@" + shipInstanceId, hullId) >= 1) {
+            return true;
+        }
+        for (var stack : ledger.list(ownerId)) {
+            if (stack.itemId().equals(hullId)
+                    && stack.quantity() >= 1
+                    && (stack.containerId().startsWith("HANGAR@") || stack.containerId().startsWith("HOLD@"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String resolveHoldContainer(String ownerId, String shipInstanceId, String itemId) {
+        String scoped = "HOLD@" + shipInstanceId;
+        if (ledger.quantity(ownerId, scoped, itemId) >= 1) {
+            return scoped;
+        }
+        if (ledger.quantity(ownerId, "HOLD", itemId) >= 1) {
+            return "HOLD";
+        }
+        return scoped;
     }
 
     public synchronized FittedShip fit(
@@ -90,7 +117,7 @@ public class ShipFittingService {
         }
 
         try {
-            ledger.withdraw(ownerId, "HOLD", moduleId, 1);
+            ledger.withdraw(ownerId, resolveHoldContainer(ownerId, shipInstanceId, moduleId), moduleId, 1);
         } catch (InventoryRejectedException exception) {
             throw new FittingRejectedException("INSUFFICIENT_ITEM", exception.getMessage());
         }
@@ -124,7 +151,7 @@ public class ShipFittingService {
                 ship.usedCpu() - definition.cpu()
         );
         ships.put(shipInstanceId, updated);
-        ledger.deposit(ownerId, "HOLD", target.moduleId(), 1, target.blueprintId());
+        ledger.deposit(ownerId, "HOLD@" + shipInstanceId, target.moduleId(), 1, target.blueprintId());
         return updated;
     }
 

@@ -10,13 +10,13 @@ export default {
   entry: {
     login: {
       kicker: 'Starsea Chronicle · Departure',
-      lead: 'Leave your callsign before the dust clears. This is a local session stub; authoritative accounts are still planned.',
-      motionHint: 'On desktop, move the pointer to clear the dust. Touch and reduced-motion modes show the form directly.',
+      lead: 'Leave your callsign and enter the current system’s local space. The star map is a cross-system tool, not the whole game.',
+      motionHint: 'Flow: callsign → dossier → jump sequence → in-system scene.',
       callsignLabel: 'Captain callsign',
       callsignPlaceholder: 'e.g. Coldwake Track',
       submit: 'Open archives',
       errorCallsign: 'Callsign must be 2–24 characters.',
-      localHint: 'Frontend-only placeholder login. No server assets are written.',
+      localHint: 'Frontend placeholder login; location and inventory settle on the server in-game.',
     },
     characters: {
       kicker: 'Callsign {callsign}',
@@ -42,12 +42,99 @@ export default {
     launch: {
       kicker: 'Jump sequence',
       title: 'Through the dust',
-      lead: '{callsign} locked dossier {character}. Scroll the log, then confirm entry.',
+      lead: '{callsign} locked dossier {character}. Confirm to enter the current system’s local scene.',
       log1: 'Nav core self-check complete. Transit mass ledgers stay server-authoritative.',
-      log2: 'Star map is online. After jump you enter the 44-system overview; neighborhood links reload on focus.',
-      log3: 'Pre-game effects stay outside Three.js. The star map alone owns WebGL in-game.',
-      log4: 'Jump clearance issued. Confirm to enter readable space.',
-      enter: 'Confirm jump',
+      log2: 'Local canvas ready: planets, belts, stations, and gates are selectable.',
+      log3: 'The cross-system star map is a modal; Three.js only powers that map.',
+      log4: 'Jump clearance issued. Dock to fit ships, move cargo, or open the star map.',
+      enter: 'Enter local space',
+    },
+  },
+  local: {
+    system: 'System',
+    statusLabel: 'Status',
+    syncing: 'Syncing local space…',
+    status: {
+      IN_SPACE: 'In space',
+      WARPING: 'Warping',
+      DOCKED: 'Docked',
+    },
+    kind: {
+      PLANET: 'Planet',
+      BELT: 'Belt',
+      STATION: 'Station',
+      STRUCTURE: 'Structure',
+      GATE: 'Gate',
+    },
+    actions: {
+      warp: 'Warp nearby',
+      dock: 'Dock',
+      starmap: 'Open star map',
+    },
+    error: {
+      sync: 'Local sync failed. Confirm the backend is running.',
+      warp: 'Local warp rejected.',
+      dock: 'Dock failed (range or services).',
+      undock: 'Undock failed.',
+    },
+    celestial: {
+      planet: {
+        harbor: 'Harbor Prime',
+        mist: 'Mistworld',
+        border: 'Border orbital',
+        ash: 'Ash reef world',
+      },
+      belt: {
+        silicon: 'Silicon belt',
+        core: 'Core rich belt',
+        sparse: 'Sparse belt',
+        volatile: 'Volatile belt',
+      },
+      station: {
+        harbor: 'Harbor station',
+        public: 'Public dock',
+      },
+      gate: {
+        main: 'Main gate',
+      },
+    },
+  },
+  starmap: {
+    kicker: 'Cross-system nav',
+    title: 'Star map',
+    close: 'Close map',
+  },
+  station: {
+    kicker: 'Docked',
+    title: 'Station services',
+    undock: 'Undock',
+    tabs: {
+      hangar: 'Hangar & fit',
+      cargo: 'Cargo',
+      market: 'Market',
+      industry: 'Industry',
+      ops: 'Structure ops',
+      advanced: 'Advanced demos',
+    },
+    hangar: {
+      hint: 'Claim hulls and modules in-station, then fit the active ship.',
+      unfit: 'Unfit high slot 0',
+    },
+    cargo: {
+      hint: 'Move items between the station hangar and ship hold.',
+      hangar: 'Station hangar',
+      hold: 'Ship hold',
+      toHold: 'To ship',
+      toHangar: 'To hangar',
+    },
+    market: {
+      hint: 'Station market and anchoring (some actions are demos).',
+    },
+    industry: {
+      hint: 'Refine/build entry (pipeline demo available; stepwise UI can grow later).',
+    },
+    advanced: {
+      hint: 'Combat, exploration, wormholes, sovereignty, gates, and P2 demos live here—not on the main HUD.',
     },
   },
   universe: {
@@ -158,6 +245,8 @@ export default {
       catalog: 'Asset catalog failed to load.',
       bootstrap: 'Starter assets claim failed.',
       fit: 'Fit rejected (slot/power/skill or inventory).',
+      unfit: 'Unfit failed.',
+      transfer: 'Cargo transfer failed.',
     },
   },
   combat: {

@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Starsea Local Space API
+  version: 0.1.0
+paths:
+  /api/v1/local-space/systems/{systemId}/celestials:
+    get:
+      summary: List celestials in a system
+      parameters:
+        - name: systemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Celestial list
+  /api/v1/local-space/pilots/{pilotId}/state:
+    get:
+      summary: Ensure and return pilot local state
+      parameters:
+        - name: pilotId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: systemId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Local state
+  /api/v1/local-space/pilots/{pilotId}/warp:
+    post:
+      summary: Warp to a celestial in the current system
+      parameters:
+        - name: pilotId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [celestialId]
+              properties:
+                celestialId:
+                  type: string
+      responses:
+        '200':
+          description: Updated state
+        '409':
+          description: Rejected
+  /api/v1/local-space/pilots/{pilotId}/dock:
+    post:
+      summary: Dock at a nearby station or structure
+      parameters:
+        - name: pilotId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [celestialId]
+              properties:
+                celestialId:
+                  type: string
+      responses:
+        '200':
+          description: Docked state
+        '409':
+          description: Rejected
+  /api/v1/local-space/pilots/{pilotId}/undock:
+    post:
+      summary: Undock into local space
+      parameters:
+        - name: pilotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: In-space state
+        '409':
+          description: Rejected
+  /api/v1/assets/inventory/transfer:
+    post:
+      summary: Transfer items between containers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ownerId, fromContainer, toContainer, itemId, quantity]
+              properties:
+                ownerId:
+                  type: string
+                fromContainer:
+                  type: string
+                toContainer:
+                  type: string
+                itemId:
+                  type: string
+                quantity:
+                  type: integer
+      responses:
+        '200':
+          description: Transfer applied
+        '409':
+          description: Insufficient

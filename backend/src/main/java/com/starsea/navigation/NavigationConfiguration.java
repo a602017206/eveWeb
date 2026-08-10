@@ -1,8 +1,10 @@
 package com.starsea.navigation;
 
+import com.starsea.localspace.LocalSpaceService;
 import com.starsea.universe.InMemoryUniverseCatalog;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 
 @Configuration
 class NavigationConfiguration {
@@ -20,9 +22,10 @@ class NavigationConfiguration {
     TransitCommandService transitCommandService(
             InMemoryUniverseCatalog catalog,
             InMemoryTransitMassLedger ledger,
-            InMemoryPilotLocationStore locations
+            InMemoryPilotLocationStore locations,
+            @Lazy LocalSpaceService localSpace
     ) {
-        return new TransitCommandService(catalog, ledger, locations);
+        return new TransitCommandService(catalog, ledger, locations, localSpace);
     }
 
     @Bean

@@ -10,13 +10,13 @@ export default {
   entry: {
     login: {
       kicker: '星海纪元 · 出航登记',
-      lead: '在尘埃散开之前，留下你的呼号。本地会话先记下身份，权威账号服务仍在规划。',
-      motionHint: '桌面端可移动指针扫开尘埃；触控与减少动效模式直接显示表单。',
+      lead: '留下呼号，进入当前星系本域。星图只是跨星系工具，不再是整个游戏。',
+      motionHint: '流程：呼号 → 选档 → 跃迁过场 → 进入星系内场景。',
       callsignLabel: '舰长呼号',
       callsignPlaceholder: '例如：寒潮航迹',
       submit: '进入档案库',
       errorCallsign: '呼号需为 2–24 个字符。',
-      localHint: '当前为前端本地占位登录，不会写入服务端资产。',
+      localHint: '当前为前端本地占位登录；进游戏后由服务端结算位置与库存。',
     },
     characters: {
       kicker: '呼号 {callsign}',
@@ -42,12 +42,99 @@ export default {
     launch: {
       kicker: '跃迁序列',
       title: '穿过星尘',
-      lead: '{callsign} 驾驶 {character} 的档案已锁定。向下滚动阅读航程，再确认进入宇宙。',
+      lead: '{callsign} 驾驶 {character} 的档案已锁定。确认后进入当前星系本域场景。',
       log1: '导航核完成自检。通道质量账本将由服务端权威结算。',
-      log2: '星图已接入。跃迁后将进入 44 星系总览，邻域通道可按焦点重载。',
-      log3: '局外动效已卸载边界确认：Three.js 只服务星图，不参与本次过场。',
-      log4: '跃迁许可签发。按下确认后进入可读星空。',
-      enter: '确认跃迁',
+      log2: '本域画布已就绪：行星、矿带、空间站与星门可点选操作。',
+      log3: '跨星系星图改为弹窗工具；Three.js 仅服务星图，不占满主屏。',
+      log4: '跃迁许可签发。进入后可在站内装配、货仓互转并打开星图。',
+      enter: '进入星系本域',
+    },
+  },
+  local: {
+    system: '当前星系',
+    statusLabel: '状态',
+    syncing: '正在同步本域…',
+    status: {
+      IN_SPACE: '太空中',
+      WARPING: '跃迁中',
+      DOCKED: '已停靠',
+    },
+    kind: {
+      PLANET: '行星',
+      BELT: '矿带',
+      STATION: '空间站',
+      STRUCTURE: '建筑',
+      GATE: '星门',
+    },
+    actions: {
+      warp: '跃迁到附近',
+      dock: '停靠',
+      starmap: '打开星图',
+    },
+    error: {
+      sync: '本域同步失败。请确认后端已启动。',
+      warp: '本域跃迁被拒绝。',
+      dock: '停靠失败（距离或服务不可用）。',
+      undock: '离港失败。',
+    },
+    celestial: {
+      planet: {
+        harbor: '澄湾一号行星',
+        mist: '岚雾行星',
+        border: '戍旗轨道行星',
+        ash: '暗礁灰岩行星',
+      },
+      belt: {
+        silicon: '硅砂矿带',
+        core: '核心富矿带',
+        sparse: '稀疏矿带',
+        volatile: '不稳定矿带',
+      },
+      station: {
+        harbor: '澄湾港湾站',
+        public: '公共停靠站',
+      },
+      gate: {
+        main: '主星门',
+      },
+    },
+  },
+  starmap: {
+    kicker: '跨星系导航',
+    title: '星图',
+    close: '关闭星图',
+  },
+  station: {
+    kicker: '已停靠',
+    title: '空间站服务台',
+    undock: '离港',
+    tabs: {
+      hangar: '机库装配',
+      cargo: '货仓',
+      market: '市场',
+      industry: '工业',
+      ops: '建筑运营',
+      advanced: '进阶演示',
+    },
+    hangar: {
+      hint: '在站内领取船体与模块，并装配到当前舰船。',
+      unfit: '卸下高槽 0',
+    },
+    cargo: {
+      hint: '在站机库与飞船货舱之间转移物品。',
+      hangar: '站机库',
+      hold: '飞船货舱',
+      toHold: '装船',
+      toHangar: '入库',
+    },
+    market: {
+      hint: '站内市场与锚定相关操作（部分为演示）。',
+    },
+    industry: {
+      hint: '精炼与制造入口（完整分步仍可扩展；现提供管线演示）。',
+    },
+    advanced: {
+      hint: '战斗、探索、虫洞、主权、门禁与 P2 的独立演示入口，不堆在主屏。',
     },
   },
   universe: {
@@ -158,6 +245,8 @@ export default {
       catalog: '资产目录加载失败。',
       bootstrap: '领取初始资产失败。',
       fit: '装配被拒绝（槽位/功率/技能或库存）。',
+      unfit: '卸装失败。',
+      transfer: '货仓转移失败。',
     },
   },
   combat: {

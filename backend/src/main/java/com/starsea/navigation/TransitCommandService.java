@@ -1,5 +1,6 @@
 package com.starsea.navigation;
 
+import com.starsea.localspace.LocalSpaceService;
 import com.starsea.universe.InMemoryUniverseCatalog;
 import com.starsea.universe.TransitLinkDefinition;
 
@@ -9,15 +10,27 @@ public class TransitCommandService {
     private final InMemoryUniverseCatalog catalog;
     private final InMemoryTransitMassLedger ledger;
     private final InMemoryPilotLocationStore locations;
+    private final LocalSpaceService localSpace;
 
+    public TransitCommandService(
+            InMemoryUniverseCatalog catalog,
+            InMemoryTransitMassLedger ledger,
+            InMemoryPilotLocationStore locations,
+            LocalSpaceService localSpace
+    ) {
+        this.catalog = catalog;
+        this.ledger = ledger;
+        this.locations = locations;
+        this.localSpace = localSpace;
+    }
+
+    /** 兼容未注入本域服务的单测。 */
     public TransitCommandService(
             InMemoryUniverseCatalog catalog,
             InMemoryTransitMassLedger ledger,
             InMemoryPilotLocationStore locations
     ) {
-        this.catalog = catalog;
-        this.ledger = ledger;
-        this.locations = locations;
+        this(catalog, ledger, locations, null);
     }
 
     public TransitResult transit(String pilotId, String linkId, ShipTransitProfile profile) {
@@ -40,6 +53,9 @@ public class TransitCommandService {
             throw new TransitRejectedException("MASS_BUDGET", "Link remaining mass insufficient");
         }
         locations.setLocation(pilotId, destination);
+        if (localSpace != null) {
+            localSpace.arriveInSystem(pilotId, destination, LocalSpaceService.DEFAULT_SHIP);
+        }
         long remaining = ledger.remainingMass(linkId);
         return new TransitResult(
                 pilotId,

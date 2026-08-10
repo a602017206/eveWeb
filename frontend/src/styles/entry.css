@@ -331,6 +331,227 @@ body {
   color: var(--muted);
 }
 
+.game-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  background: var(--void);
+}
+
+.game-shell__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.game-shell__stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.game-shell__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+}
+
+.game-shell__selection {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+
+.game-shell__selection span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.game-shell__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+.starmap-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(5, 7, 13, 0.72);
+}
+
+.starmap-modal__panel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: min(1100px, 100%);
+  height: min(720px, 92vh);
+  border: 1px solid var(--line);
+  background: var(--void);
+}
+
+.starmap-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.starmap-modal__layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(14rem, 17rem);
+  min-height: 0;
+}
+
+.starmap-modal__stage {
+  position: relative;
+  min-height: 0;
+}
+
+.starmap-modal__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.starmap-modal__side {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border-left: 1px solid var(--line);
+  overflow: auto;
+}
+
+.station-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(61, 184, 160, 0.12), transparent 40%),
+    linear-gradient(180deg, #0c1422 0%, var(--void) 55%);
+}
+
+.station-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.station-shell__header h2 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+}
+
+.station-shell__kicker {
+  margin: 0;
+  color: var(--teal);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.station-shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.station-shell__tab {
+  padding: 0.45rem 0.75rem;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.station-shell__tab--active {
+  color: var(--starlight);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+
+.station-shell__body {
+  overflow: auto;
+  padding: 1rem 1.15rem 1.5rem;
+}
+
+.station-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+
+.station-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.station-cargo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.entry-cta--small {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 840px) {
+  .starmap-modal__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .starmap-modal__side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    max-height: 40vh;
+  }
+}
+
 @media (max-width: 840px) {
   .universe-shell {
     grid-template-columns: 1fr;
