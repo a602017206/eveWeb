@@ -4,6 +4,7 @@ public enum ShipClass {
     FRIGATE,
     DESTROYER,
     CRUISER,
+    BATTLECRUISER,
     BATTLESHIP,
     CAPITAL;
 
@@ -17,6 +18,7 @@ public enum ShipClass {
             case "FRIGATE" -> FRIGATE;
             case "DESTROYER" -> DESTROYER;
             case "CRUISER" -> CRUISER;
+            case "BATTLECRUISER" -> BATTLECRUISER;
             case "BATTLESHIP" -> BATTLESHIP;
             case "CAPITAL", "STRATEGIC" -> CAPITAL;
             default -> BATTLESHIP;

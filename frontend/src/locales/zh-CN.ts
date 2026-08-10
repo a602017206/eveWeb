@@ -262,4 +262,16 @@ export default {
       demo: '发布门禁演示失败。',
     },
   },
+  p2: {
+    title: 'P2 扩展',
+    runDemo: '演示深洞·T3组装·战巡封装',
+    running: 'P2 扩展结算中…',
+    empty: '尚未演示 T3 / 深虫洞 / 重型舰。',
+    demoSummary: '深洞链路 {deep} · 核心 {core} · T3 {t3}×{subs} · 战巡 {bc}',
+    capitalLocked: '资本舰仍受 P3 门禁锁定。',
+    capitalUnexpected: '警告：资本舰未被锁定。',
+    error: {
+      demo: 'P2 扩展演示失败。',
+    },
+  },
 } as const

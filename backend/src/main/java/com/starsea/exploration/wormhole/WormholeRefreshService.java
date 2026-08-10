@@ -240,24 +240,29 @@ public class WormholeRefreshService {
         return discoveries.getOrDefault(entranceId, Set.of()).contains(pilotId);
     }
 
+    /** 供深层洞套洞等内容层追加入口（幂等）。 */
+    public void putOrReplaceEntrance(
+            String id,
+            String from,
+            String to,
+            long budget,
+            long singleTransitMassCap,
+            Instant expiresAt
+    ) {
+        WormholeEntrance entrance = new WormholeEntrance(
+                id, from, to, budget, budget, singleTransitMassCap, expiresAt, false
+        );
+        entrances.put(id, entrance);
+        remainingMass.put(id, new AtomicLong(budget));
+    }
+
     private void putEntrance(String id, String from, String to, Instant now, Random random) {
         if (entrances.containsKey(id)) {
             return;
         }
         long budget = 8_000 + random.nextInt(12_000);
         long cap = 800 + random.nextInt(400);
-        WormholeEntrance entrance = new WormholeEntrance(
-                id,
-                from,
-                to,
-                budget,
-                budget,
-                cap,
-                now.plusSeconds(86_400 + random.nextInt(86_400)),
-                false
-        );
-        entrances.put(id, entrance);
-        remainingMass.put(id, new AtomicLong(budget));
+        putOrReplaceEntrance(id, from, to, budget, cap, now.plusSeconds(86_400 + random.nextInt(86_400)));
     }
 
     private boolean isLive(WormholeEntrance entrance, Instant now) {

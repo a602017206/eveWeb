@@ -26,6 +26,9 @@ class ContentReleaseGateTest {
 
         gate.recordMetrics(new ReleaseMetrics(120, 0.92, 80, 200));
         assertTrue(gate.isUnlocked(ContentTier.P2_HEAVY));
+        assertThrows(ReleaseGateRejectedException.class, () -> gate.assertUnlocked(ContentTier.P3_CAPITAL));
+
+        gate.recordMetrics(new ReleaseMetrics(320, 0.96, 220, 520));
         assertTrue(gate.isUnlocked(ContentTier.P3_CAPITAL));
     }
 }

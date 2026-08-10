@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info:
+  title: Starsea P2 T3 / Deep Wormhole / Heavy Hulls API
+  version: 0.1.0
+paths:
+  /api/v1/p2/heavies:
+    get:
+      summary: List P2-unlocked heavy hulls
+      responses:
+        '200':
+          description: Heavy catalog availability
+  /api/v1/p2/demo/escalation:
+    post:
+      summary: Demo P2 unlock → deep loot → T3 assemble → battlecruiser package → capital locked
+      responses:
+        '200':
+          description: P2 escalation demo summary
+        '409':
+          description: Tier locked or validation failure

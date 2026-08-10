@@ -262,4 +262,16 @@ export default {
       demo: 'Release gate demo failed.',
     },
   },
+  p2: {
+    title: 'P2 expansion',
+    runDemo: 'Demo deep WH · T3 assemble · battlecruiser',
+    running: 'P2 expansion resolving…',
+    empty: 'No T3 / deep wormhole / heavy hull demo yet.',
+    demoSummary: 'Deep links {deep} · core {core} · T3 {t3}×{subs} · BC {bc}',
+    capitalLocked: 'Capital hulls remain P3-locked.',
+    capitalUnexpected: 'Warning: capital hull was not locked.',
+    error: {
+      demo: 'P2 expansion demo failed.',
+    },
+  },
 } as const

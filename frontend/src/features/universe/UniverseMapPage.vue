@@ -11,6 +11,7 @@ import ExplorationPanel from '../exploration/ExplorationPanel.vue'
 import IndustryPanel from '../industry/IndustryPanel.vue'
 import StructureOpsPanel from '../structure/StructureOpsPanel.vue'
 import SovereigntyPanel from '../sovereignty/SovereigntyPanel.vue'
+import P2Panel from '../p2/P2Panel.vue'
 import ReleasePanel from '../release/ReleasePanel.vue'
 import WormholePanel from '../wormhole/WormholePanel.vue'
 import { useAssetsStore } from '../../stores/assets'
@@ -19,6 +20,7 @@ import { useEconomyStore } from '../../stores/economy'
 import { useExplorationStore } from '../../stores/exploration'
 import { useIndustryStore } from '../../stores/industry'
 import { useNavigationStore } from '../../stores/navigation'
+import { useP2Store } from '../../stores/p2'
 import { useReleaseStore } from '../../stores/release'
 import { useSovereigntyStore } from '../../stores/sovereignty'
 import { useStructureOpsStore } from '../../stores/structure-ops'
@@ -67,6 +69,8 @@ const sovereignty = useSovereigntyStore()
 const { lastClaim, busy: sovBusy, errorCode: sovError } = storeToRefs(sovereignty)
 const release = useReleaseStore()
 const { lastDemo: releaseDemo, busy: releaseBusy, errorCode: releaseError } = storeToRefs(release)
+const p2 = useP2Store()
+const { lastDemo: p2Demo, busy: p2Busy, errorCode: p2Error } = storeToRefs(p2)
 
 const callsign = ref('')
 const characterNameKey = ref('')
@@ -263,6 +267,14 @@ async function runReleaseDemo(): Promise<void> {
     // releaseError banner
   }
 }
+
+async function runP2Demo(): Promise<void> {
+  try {
+    await p2.runEscalation()
+  } catch {
+    // p2Error banner
+  }
+}
 </script>
 
 <template>
@@ -286,9 +298,9 @@ async function runReleaseDemo(): Promise<void> {
 
     <section ref="stageRef" class="universe-stage" data-testid="star-map-stage">
       <canvas ref="canvasRef" class="universe-stage__canvas" data-testid="star-map-canvas" />
-      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy || riftBusy || sovBusy || releaseBusy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
-      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError" class="universe-stage__banner universe-stage__banner--error">
-        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError || 'universe.error.sectorLoad') }}
+      <p v-if="loading || busy || assetsBusy || combatBusy || industryBusy || economyBusy || opsBusy || scoutBusy || riftBusy || sovBusy || releaseBusy || p2Busy" class="universe-stage__banner">{{ $t('universe.map.loading') }}</p>
+      <p v-if="errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError || p2Error" class="universe-stage__banner universe-stage__banner--error">
+        {{ $t(errorCode || navError || assetsError || combatError || industryError || economyError || opsError || scoutError || riftError || sovError || releaseError || p2Error || 'universe.error.sectorLoad') }}
       </p>
     </section>
 
@@ -402,6 +414,11 @@ async function runReleaseDemo(): Promise<void> {
         {{ $t('release.runDemo') }}
       </button>
       <ReleasePanel :demo="releaseDemo" :busy="releaseBusy" />
+
+      <button class="entry-cta" type="button" data-testid="p2-escalation" @click="runP2Demo">
+        {{ $t('p2.runDemo') }}
+      </button>
+      <P2Panel :demo="p2Demo" :busy="p2Busy" />
 
       <p class="universe-shell__meta">{{ $t('universe.map.count', { count: systems.length }) }}</p>
     </aside>

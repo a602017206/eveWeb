@@ -18,7 +18,7 @@ describe('release store', () => {
           performancePassed: true,
           performanceViolations: [],
           p2Unlocked: true,
-          p3Unlocked: true,
+          p3Unlocked: false,
           aiStatus: 'AI_DISABLED',
           aiAudits: 1,
         }),
