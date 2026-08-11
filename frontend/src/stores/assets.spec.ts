@@ -18,12 +18,17 @@ describe('assets store', () => {
         ok: true,
         json: async () => [{ moduleId: 'mod-beam-t1' }],
       })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ claimed: false }),
+      })
     vi.stubGlobal('fetch', fetcher)
 
     const store = useAssetsStore()
     await store.loadCatalog()
     expect(store.hulls).toHaveLength(1)
     expect(store.modules).toHaveLength(1)
+    expect(store.starterClaimed).toBe(false)
     vi.unstubAllGlobals()
   })
 

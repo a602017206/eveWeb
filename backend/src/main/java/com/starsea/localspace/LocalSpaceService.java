@@ -136,6 +136,15 @@ public class LocalSpaceService {
         return next;
     }
 
+    public boolean inActionRange(String pilotId, String celestialId) {
+        PilotLocalState current = requireState(pilotId);
+        Celestial target = catalog.require(celestialId);
+        if (!target.systemId().equals(current.systemId())) {
+            return false;
+        }
+        return distance(current.x(), current.y(), target.x(), target.y()) <= CelestialSeed.ACTION_RANGE;
+    }
+
     public static String hangarContainer(String structureId) {
         return "HANGAR@" + structureId;
     }

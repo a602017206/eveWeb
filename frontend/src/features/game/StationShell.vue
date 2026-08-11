@@ -24,11 +24,13 @@ import { useSovereigntyStore } from '../../stores/sovereignty'
 import { useStructureOpsStore } from '../../stores/structure-ops'
 import { useWormholeStore } from '../../stores/wormhole'
 
+import { itemDisplayName } from './itemDisplayName'
+
 const emit = defineEmits<{ undocked: [] }>()
 
 type StationTab = 'hangar' | 'cargo' | 'market' | 'industry' | 'ops' | 'advanced'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const tab = ref<StationTab>('hangar')
 const local = useLocalSpaceStore()
 const assets = useAssetsStore()
@@ -42,7 +44,12 @@ const sovereignty = useSovereigntyStore()
 const release = useReleaseStore()
 const p2 = useP2Store()
 
-const { hangarStacks, holdStacks, fittedShip, busy: assetsBusy } = storeToRefs(assets)
+const { hangarStacks, holdStacks, fittedShip, busy: assetsBusy, starterClaimed, holdCapacity, hulls, modules } =
+  storeToRefs(assets)
+
+function labelOf(itemId: string): string {
+  return itemDisplayName(t, te, itemId, hulls.value, modules.value)
+}
 const { lastResult: combatResult, busy: combatBusy } = storeToRefs(combat)
 const {
   structureCatalog,
@@ -175,8 +182,14 @@ async function leave(): Promise<void> {
       <section v-if="tab === 'hangar'" data-testid="station-hangar">
         <p class="universe-shell__meta">{{ $t('station.hangar.hint') }}</p>
         <div class="station-actions">
-          <button class="entry-cta" type="button" data-testid="station-bootstrap" :disabled="assetsBusy" @click="claimStarter">
-            {{ $t('assets.bootstrap') }}
+          <button
+            class="entry-cta"
+            type="button"
+            data-testid="station-bootstrap"
+            :disabled="assetsBusy || starterClaimed"
+            @click="claimStarter"
+          >
+            {{ starterClaimed ? $t('station.hangar.claimed') : $t('station.hangar.claimOnce') }}
           </button>
           <button class="entry-cta" type="button" data-testid="station-fit" :disabled="assetsBusy" @click="fitBeam">
             {{ $t('assets.fitBeam') }}
@@ -190,19 +203,34 @@ async function leave(): Promise<void> {
         </p>
         <ul class="station-list">
           <li v-for="stack in hangarStacks" :key="`${stack.containerId}-${stack.itemId}`">
-            {{ stack.itemId }} × {{ stack.quantity }}
+            {{ labelOf(stack.itemId) }} × {{ stack.quantity }}
           </li>
         </ul>
       </section>
 
       <section v-else-if="tab === 'cargo'" data-testid="station-cargo">
         <p class="universe-shell__meta">{{ $t('station.cargo.hint') }}</p>
+        <p v-if="holdCapacity" class="universe-shell__meta" data-testid="hold-capacity">
+          {{
+            $t('station.cargo.volume', {
+              used: holdCapacity.volumeUsed.toFixed(1),
+              limit: holdCapacity.volumeLimit.toFixed(0),
+            })
+          }}
+          ·
+          {{
+            $t('station.cargo.mass', {
+              used: holdCapacity.massUsed.toFixed(1),
+              limit: holdCapacity.massLimit.toFixed(0),
+            })
+          }}
+        </p>
         <div class="station-cargo-grid">
           <div>
             <h3>{{ $t('station.cargo.hangar') }}</h3>
             <ul class="station-list">
               <li v-for="stack in hangarStacks" :key="`h-${stack.itemId}`">
-                <span>{{ stack.itemId }} × {{ stack.quantity }}</span>
+                <span>{{ labelOf(stack.itemId) }} × {{ stack.quantity }}</span>
                 <button class="entry-cta entry-cta--small" type="button" @click="toHold(stack.itemId)">
                   {{ $t('station.cargo.toHold') }}
                 </button>
@@ -213,7 +241,7 @@ async function leave(): Promise<void> {
             <h3>{{ $t('station.cargo.hold') }}</h3>
             <ul class="station-list">
               <li v-for="stack in holdStacks" :key="`o-${stack.itemId}`">
-                <span>{{ stack.itemId }} × {{ stack.quantity }}</span>
+                <span>{{ labelOf(stack.itemId) }} × {{ stack.quantity }}</span>
                 <button class="entry-cta entry-cta--small" type="button" @click="toHangar(stack.itemId)">
                   {{ $t('station.cargo.toHangar') }}
                 </button>

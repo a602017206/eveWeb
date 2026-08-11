@@ -5,6 +5,8 @@ import {
   fetchBlueprintCatalog,
   fetchResourceNodes,
   runIndustryDemoPipeline,
+  runMiningCycle,
+  type MiningCycleResult,
 } from '../api/industry-api'
 import type {
   BlueprintDefinition,
@@ -16,6 +18,7 @@ export const useIndustryStore = defineStore('industry', () => {
   const blueprints = ref<BlueprintDefinition[]>([])
   const nodes = ref<ResourceNode[]>([])
   const lastPipeline = ref<IndustryPipelineResult | null>(null)
+  const lastMine = ref<MiningCycleResult | null>(null)
   const busy = ref(false)
   const errorCode = ref<string | null>(null)
 
@@ -52,13 +55,39 @@ export const useIndustryStore = defineStore('industry', () => {
     }
   }
 
+  async function mineNode(input: {
+    ownerId: string
+    nodeId: string
+    containerId: string
+  }): Promise<MiningCycleResult> {
+    busy.value = true
+    errorCode.value = null
+    try {
+      const result = await runMiningCycle({
+        ...input,
+        cycles: 1,
+        commandId: `mine-${Date.now()}`,
+      })
+      lastMine.value = result
+      nodes.value = await fetchResourceNodes()
+      return result
+    } catch {
+      errorCode.value = 'local.error.mine'
+      throw new Error('local.error.mine')
+    } finally {
+      busy.value = false
+    }
+  }
+
   return {
     blueprints,
     nodes,
     lastPipeline,
+    lastMine,
     busy,
     errorCode,
     loadCatalog,
     runDemoPipeline,
+    mineNode,
   }
 })

@@ -20,4 +20,9 @@ class ShipConfiguration {
     ShipFittingService shipFittingService(ShipAssetCatalog catalog, InMemoryInventoryLedger ledger) {
         return new ShipFittingService(catalog, ledger);
     }
+
+    @Bean
+    StarterKitService starterKitService(InMemoryInventoryLedger ledger) {
+        return new StarterKitService(ledger);
+    }
 }

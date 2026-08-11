@@ -100,6 +100,7 @@ export async function transferItem(
     toContainer: string
     itemId: string
     quantity: number
+    hullId?: string
   },
   fetcher: typeof fetch = fetch,
 ): Promise<void> {
@@ -110,5 +111,55 @@ export async function transferItem(
   })
   if (!response.ok) {
     throw new Error(`transfer_failed:${response.status}`)
+  }
+}
+
+export async function fetchStarterClaimed(
+  ownerId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const response = await fetcher(`/api/v1/assets/starter-kit/${encodeURIComponent(ownerId)}`)
+  if (!response.ok) {
+    throw new Error(`starter_status_failed:${response.status}`)
+  }
+  const body = (await response.json()) as { claimed: boolean }
+  return body.claimed
+}
+
+export async function claimStarterKit(
+  input: { ownerId: string; hangarContainer: string; hullId: string },
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  const response = await fetcher('/api/v1/assets/starter-kit/claim', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) {
+    throw new Error(`starter_claim_failed:${response.status}`)
+  }
+}
+
+export async function fetchHoldCapacity(
+  input: { ownerId: string; holdContainer: string; hullId: string },
+  fetcher: typeof fetch = fetch,
+): Promise<{
+  hullId: string
+  volumeUsed: number
+  volumeLimit: number
+  massUsed: number
+  massLimit: number
+}> {
+  const params = new URLSearchParams(input)
+  const response = await fetcher(`/api/v1/assets/hold-capacity?${params}`)
+  if (!response.ok) {
+    throw new Error(`hold_capacity_failed:${response.status}`)
+  }
+  return (await response.json()) as {
+    hullId: string
+    volumeUsed: number
+    volumeLimit: number
+    massUsed: number
+    massLimit: number
   }
 }

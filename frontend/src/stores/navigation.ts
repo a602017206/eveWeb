@@ -91,6 +91,28 @@ export const useNavigationStore = defineStore('navigation', () => {
     }
   }
 
+  async function transitLink(linkId: string): Promise<TransitResult> {
+    busy.value = true
+    errorCode.value = null
+    try {
+      const result = await requestTransit({
+        pilotId: pilotId.value,
+        linkId,
+        shipClass: shipClass.value,
+        mass: mass.value,
+        fuelUnits: fuelUnits.value,
+      })
+      lastTransit.value = result
+      fuelUnits.value = result.remainingFuel
+      return result
+    } catch {
+      errorCode.value = 'navigation.error.transit'
+      throw new Error('navigation.error.transit')
+    } finally {
+      busy.value = false
+    }
+  }
+
   return {
     pilotId,
     shipClass,
@@ -107,5 +129,6 @@ export const useNavigationStore = defineStore('navigation', () => {
     loadRoute,
     loadLinkMass,
     transitFirstHop,
+    transitLink,
   }
 })

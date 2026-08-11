@@ -191,4 +191,49 @@ describe('entry flow', () => {
     await flushPromises()
     expect(wrapper.get('[data-testid="launch-page"]').text()).toContain('驳船长')
   })
+
+  it('presents the flight command deck around the local space view', async () => {
+    writeEntrySession({ callsign: '寒潮航迹', characterId: 'char-scout-01' })
+    const { wrapper } = await mountFlow('/game')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="game-command-deck"]').text()).toContain('星图')
+    expect(wrapper.get('[data-testid="game-space-objects"]').text()).toContain('空间站')
+    expect(wrapper.get('[data-testid="game-ship-status"]').text()).toContain('舰船状态')
+  })
+
+  it('renders the desktop cockpit instrumentation from the approved prototype', async () => {
+    writeEntrySession({ callsign: '寒潮航迹', characterId: 'char-scout-01' })
+    const { wrapper } = await mountFlow('/game')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="flight-prototype-topbar"]').text()).toContain('安保等级')
+    expect(wrapper.get('.flight-deck__object-list').text()).toContain('星域对象')
+    expect(wrapper.get('[data-testid="flight-target-panel"]').text()).toContain('选中目标')
+    expect(wrapper.findAll('[data-testid="flight-module-grid"] button')).toHaveLength(8)
+    expect(wrapper.get('[data-testid="flight-action-strip"]').text()).toContain('跃迁')
+  })
+
+  it('uses authored space, ship, and HUD texture assets in the cockpit', async () => {
+    writeEntrySession({ callsign: '寒潮航迹', characterId: 'char-scout-01' })
+    const { wrapper } = await mountFlow('/game')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="local-space-backdrop"]').attributes('src')).toContain('sky-belt-asteroid-field.webp')
+    expect(wrapper.get('[data-testid="flight-ship-portrait"]').attributes('src')).toContain('ship-starter-yaohuan-portrait.webp')
+    expect(wrapper.findAll('[data-testid="flight-hud-icon"]')).toHaveLength(3)
+  })
+
+  it('opens the ship command and fills each fitting slot with the generated module atlas', async () => {
+    writeEntrySession({ callsign: '寒潮航迹', characterId: 'char-scout-01' })
+    const { wrapper } = await mountFlow('/game')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="command-nav-ships"]').trigger('click')
+
+    expect(wrapper.get('[data-testid="local-action-msg"]').text()).toContain('舰船')
+    const textures = wrapper.findAll('[data-testid="flight-module-texture"]')
+    expect(textures).toHaveLength(8)
+    expect(textures[0]?.attributes('src')).toContain('module-atlas-v1.png')
+  })
 })

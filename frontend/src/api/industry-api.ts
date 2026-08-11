@@ -38,3 +38,37 @@ export async function runIndustryDemoPipeline(
   }
   return (await response.json()) as IndustryPipelineResult
 }
+
+export type MiningCycleResult = {
+  nodeId: string
+  oreItemId: string
+  quantity: number
+  commandId: string
+}
+
+export async function runMiningCycle(
+  input: {
+    ownerId: string
+    nodeId: string
+    containerId: string
+    cycles?: number
+    commandId?: string
+  },
+  fetcher: FetchLike = fetch,
+): Promise<MiningCycleResult> {
+  const response = await fetcher('/api/v1/industry/mining/cycle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ownerId: input.ownerId,
+      nodeId: input.nodeId,
+      containerId: input.containerId,
+      cycles: input.cycles ?? 1,
+      commandId: input.commandId ?? `mine-${Date.now()}`,
+    }),
+  })
+  if (!response.ok) {
+    throw new Error(`mining_failed:${response.status}`)
+  }
+  return (await response.json()) as MiningCycleResult
+}

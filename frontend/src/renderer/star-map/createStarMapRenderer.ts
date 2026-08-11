@@ -7,19 +7,35 @@ export interface StarMapSelection {
   systemId: string | null
 }
 
+export interface StarMapViewState {
+  selectedSystemId: string | null
+  pilotSystemId: string | null
+  destinationSystemId: string | null
+  routeSystemIds: string[]
+}
+
 export interface StarMapRenderer {
-  setData: (systems: SystemNode[], links: TransitLink[], selectedSystemId: string | null) => void
+  setData: (systems: SystemNode[], links: TransitLink[], view: StarMapViewState) => void
+  focusSystem: (system: SystemNode | null) => void
   resize: (width: number, height: number) => void
   dispose: () => void
 }
 
+const REGION_COLOR: Record<string, number> = {
+  CORE_HIGH: 0x3db8a0,
+  BORDER_HIGH: 0x6eb8ff,
+  LOW: 0xc8922a,
+  NULL: 0xb85a5a,
+  FAR: 0x9b7bde,
+}
+
 /**
  * Three.js 星图渲染器：只消费稳定 ID 与坐标，不保存领域权威状态。
- * 若 public/assets 下存在安保恒星精灵则优先用 Sprite，否则回退球体。
  */
 export function createStarMapRenderer(
   canvas: HTMLCanvasElement,
   onSelect: (selection: StarMapSelection) => void,
+  onSetDestination?: (systemId: string) => void,
 ): StarMapRenderer {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
@@ -32,8 +48,10 @@ export function createStarMapRenderer(
 
   const systemsGroup = new THREE.Group()
   const linksGroup = new THREE.Group()
+  const markersGroup = new THREE.Group()
   scene.add(linksGroup)
   scene.add(systemsGroup)
+  scene.add(markersGroup)
 
   const textureLoader = new THREE.TextureLoader()
   const spriteCache = new Map<string, THREE.Texture | null>()
@@ -41,6 +59,7 @@ export function createStarMapRenderer(
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
   let systemMeshes: THREE.Object3D[] = []
+  let systemsById = new Map<string, SystemNode>()
   let animationId = 0
   let disposed = false
 
@@ -49,12 +68,11 @@ export function createStarMapRenderer(
   let dragging = false
   let lastX = 0
   let lastY = 0
+  let lastClickAt = 0
+  let lastClickId: string | null = null
 
-  function colorForSecurity(security: number): number {
-    if (security >= 0.8) return 0x3db8a0
-    if (security >= 0.5) return 0x7f92a6
-    if (security >= 0.1) return 0xc8922a
-    return 0xb85a5a
+  function colorForRegion(regionTier: string): number {
+    return REGION_COLOR[regionTier] ?? 0x7f92a6
   }
 
   function loadSpriteTexture(url: string): Promise<THREE.Texture | null> {
@@ -92,42 +110,61 @@ export function createStarMapRenderer(
     scene.add(skyMesh)
   })
 
-  async function setData(
-    systems: SystemNode[],
-    links: TransitLink[],
-    selectedSystemId: string | null,
-  ): Promise<void> {
-    while (systemsGroup.children.length > 0) {
-      const child = systemsGroup.children.pop()
+  function clearGroup(group: THREE.Group): void {
+    while (group.children.length > 0) {
+      const child = group.children.pop()
       child?.removeFromParent()
     }
-    while (linksGroup.children.length > 0) {
-      const child = linksGroup.children.pop()
-      child?.removeFromParent()
-    }
-    systemMeshes = []
+  }
 
-    const byId = new Map(systems.map((system) => [system.systemId, system]))
+  function addRing(system: SystemNode, color: number, radius: number, opacity = 0.95): void {
+    const geometry = new THREE.RingGeometry(radius * 0.7, radius, 32)
+    const material = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+    const ring = new THREE.Mesh(geometry, material)
+    ring.position.set(system.x, system.y, system.z * 0.35 + 0.2)
+    ring.rotation.x = Math.PI / 2
+    markersGroup.add(ring)
+  }
+
+  async function setData(systems: SystemNode[], links: TransitLink[], view: StarMapViewState): Promise<void> {
+    clearGroup(systemsGroup)
+    clearGroup(linksGroup)
+    clearGroup(markersGroup)
+    systemMeshes = []
+    systemsById = new Map(systems.map((system) => [system.systemId, system]))
+
+    const routeSet = new Set(view.routeSystemIds)
+    const byId = systemsById
+
     for (const link of links) {
       const from = byId.get(link.fromSystemId)
       const to = byId.get(link.toSystemId)
       if (!from || !to) {
         continue
       }
+      const onRoute = routeSet.has(link.fromSystemId) && routeSet.has(link.toSystemId)
       const geometry = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(from.x, from.y, from.z * 0.35),
         new THREE.Vector3(to.x, to.y, to.z * 0.35),
       ])
       const material = new THREE.LineBasicMaterial({
-        color: link.linkType === 'RIFT' ? 0xc8922a : 0x3db8a0,
+        color: onRoute ? 0xf0d78c : link.linkType === 'RIFT' ? 0xc8922a : 0x3d5a6e,
         transparent: true,
-        opacity: 0.45,
+        opacity: onRoute ? 0.95 : 0.35,
       })
       linksGroup.add(new THREE.Line(geometry, material))
     }
 
     for (const system of systems) {
-      const selected = system.systemId === selectedSystemId
+      const selected = system.systemId === view.selectedSystemId
+      const isPilot = system.systemId === view.pilotSystemId
+      const isDest = system.systemId === view.destinationSystemId
       const spriteUrl = starSecuritySpritePath(system.security)
       const texture = await loadSpriteTexture(spriteUrl)
       let object: THREE.Object3D
@@ -136,22 +173,41 @@ export function createStarMapRenderer(
           map: texture,
           transparent: true,
           depthWrite: false,
+          color: colorForRegion(system.regionTier),
         })
         const sprite = new THREE.Sprite(material)
-        const size = selected ? 2.4 : 1.6
+        const size = isPilot || isDest || selected ? 2.6 : 1.55
         sprite.scale.set(size, size, 1)
         object = sprite
       } else {
-        const radius = selected ? 1.35 : 0.85
+        const radius = isPilot || isDest || selected ? 1.4 : 0.85
         const geometry = new THREE.SphereGeometry(radius, 12, 12)
-        const material = new THREE.MeshBasicMaterial({ color: colorForSecurity(system.security) })
+        const material = new THREE.MeshBasicMaterial({ color: colorForRegion(system.regionTier) })
         object = new THREE.Mesh(geometry, material)
       }
       object.position.set(system.x, system.y, system.z * 0.35)
       object.userData.systemId = system.systemId
       systemsGroup.add(object)
       systemMeshes.push(object)
+
+      if (isPilot) {
+        addRing(system, 0xf0d78c, 2.4)
+      }
+      if (isDest) {
+        addRing(system, 0xff6b4a, 2.1, 0.85)
+      }
+      if (selected && !isPilot && !isDest) {
+        addRing(system, 0xd7e2ec, 1.8, 0.7)
+      }
     }
+  }
+
+  function focusSystem(system: SystemNode | null): void {
+    if (!system) {
+      return
+    }
+    pan.x = system.x
+    pan.y = system.y
   }
 
   function resize(width: number, height: number): void {
@@ -187,9 +243,9 @@ export function createStarMapRenderer(
   }
 
   function onPointerUp(event: PointerEvent): void {
-    const wasDrag = Math.abs(event.clientX - lastX) + Math.abs(event.clientY - lastY) > 4
+    const moved = Math.abs(event.clientX - lastX) + Math.abs(event.clientY - lastY) > 4
     dragging = false
-    if (wasDrag) {
+    if (moved) {
       return
     }
     const rect = canvas.getBoundingClientRect()
@@ -197,11 +253,18 @@ export function createStarMapRenderer(
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
     raycaster.setFromCamera(pointer, camera)
     const hits = raycaster.intersectObjects(systemMeshes, false)
-    if (hits.length > 0) {
-      onSelect({ systemId: String(hits[0].object.userData.systemId) })
-    } else {
-      onSelect({ systemId: null })
+    const systemId = hits.length > 0 ? String(hits[0].object.userData.systemId) : null
+    onSelect({ systemId })
+
+    const now = Date.now()
+    if (systemId && lastClickId === systemId && now - lastClickAt < 350) {
+      onSetDestination?.(systemId)
+      lastClickAt = 0
+      lastClickId = null
+      return
     }
+    lastClickAt = now
+    lastClickId = systemId
   }
 
   function onWheel(event: WheelEvent): void {
@@ -216,9 +279,10 @@ export function createStarMapRenderer(
   animationId = window.requestAnimationFrame(renderFrame)
 
   return {
-    setData: (systems, links, selectedSystemId) => {
-      void setData(systems, links, selectedSystemId)
+    setData: (systems, links, view) => {
+      void setData(systems, links, view)
     },
+    focusSystem,
     resize,
     dispose() {
       disposed = true

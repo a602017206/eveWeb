@@ -3,15 +3,15 @@ spring:
     activate:
       on-profile: db
   datasource:
-    url: ${STARSEA_DB_URL:jdbc:mysql://192.168.1.2:22306/starsea?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    url: ${STARSEA_DB_URL:jdbc:mysql://xxxx:22306/starsea?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${STARSEA_DB_USERNAME:root}
-    password: ${STARSEA_DB_PASSWORD:mysql_BhNDDT}
+    password: ${STARSEA_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
       host: 192.168.1.2
       port: 26399
-      password: ${STARSEA_REDIS_PASSWORD:redis_HmiCA8}
+      password: ${STARSEA_REDIS_PASSWORD}
       database: 5
   flyway:
     enabled: true

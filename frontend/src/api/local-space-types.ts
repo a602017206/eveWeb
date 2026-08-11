@@ -11,6 +11,8 @@ export type Celestial = {
   y: number
   structureId: string | null
   resourceNodeId: string | null
+  targetSystemId: string | null
+  linkId: string | null
   services: string[]
 }
 
@@ -23,4 +25,12 @@ export type PilotLocalState = {
   nearCelestialId: string | null
   dockedStructureId: string | null
   activeShipId: string
+}
+
+export type HoldCapacity = {
+  hullId: string
+  volumeUsed: number
+  volumeLimit: number
+  massUsed: number
+  massLimit: number
 }

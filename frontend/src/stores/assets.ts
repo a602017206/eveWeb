@@ -2,10 +2,12 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import {
-  depositItem,
+  claimStarterKit,
+  fetchHoldCapacity,
   fetchHullCatalog,
   fetchInventory,
   fetchModuleCatalog,
+  fetchStarterClaimed,
   fitModule,
   transferItem,
   unfitModule,
@@ -22,6 +24,13 @@ export const useAssetsStore = defineStore('assets', () => {
   const selectedHullId = ref('hull-frigate-yaohuan-01')
   const shipInstanceId = ref('local-ship-1')
   const structureId = ref(CelestialSeed.HOME_STATION_STRUCTURE as string)
+  const starterClaimed = ref(false)
+  const holdCapacity = ref<{
+    volumeUsed: number
+    volumeLimit: number
+    massUsed: number
+    massLimit: number
+  } | null>(null)
   const busy = ref(false)
   const errorCode = ref<string | null>(null)
 
@@ -42,6 +51,7 @@ export const useAssetsStore = defineStore('assets', () => {
     try {
       hulls.value = await fetchHullCatalog()
       modules.value = await fetchModuleCatalog()
+      starterClaimed.value = await fetchStarterClaimed(ownerId.value)
     } catch {
       errorCode.value = 'assets.error.catalog'
       throw new Error('assets.error.catalog')
@@ -52,6 +62,15 @@ export const useAssetsStore = defineStore('assets', () => {
 
   async function refreshInventory(): Promise<void> {
     inventory.value = await fetchInventory(ownerId.value)
+    try {
+      holdCapacity.value = await fetchHoldCapacity({
+        ownerId: ownerId.value,
+        holdContainer: holdContainer.value,
+        hullId: selectedHullId.value,
+      })
+    } catch {
+      holdCapacity.value = null
+    }
   }
 
   function setDockStructure(nextStructureId: string): void {
@@ -62,20 +81,12 @@ export const useAssetsStore = defineStore('assets', () => {
     busy.value = true
     errorCode.value = null
     try {
-      await depositItem({
+      await claimStarterKit({
         ownerId: ownerId.value,
-        containerId: hangarContainer.value,
-        itemId: selectedHullId.value,
-        quantity: 1,
-        blueprintOrConfigId: `bp-${selectedHullId.value}`,
+        hangarContainer: hangarContainer.value,
+        hullId: selectedHullId.value,
       })
-      await depositItem({
-        ownerId: ownerId.value,
-        containerId: hangarContainer.value,
-        itemId: 'mod-beam-t1',
-        quantity: 2,
-        blueprintOrConfigId: 'bp-mod-beam-t1',
-      })
+      starterClaimed.value = true
       await refreshInventory()
     } catch {
       errorCode.value = 'assets.error.bootstrap'
@@ -95,6 +106,7 @@ export const useAssetsStore = defineStore('assets', () => {
         toContainer: holdContainer.value,
         itemId,
         quantity,
+        hullId: selectedHullId.value,
       })
       await refreshInventory()
     } catch {
@@ -115,6 +127,7 @@ export const useAssetsStore = defineStore('assets', () => {
         toContainer: hangarContainer.value,
         itemId,
         quantity,
+        hullId: selectedHullId.value,
       })
       await refreshInventory()
     } catch {
@@ -129,7 +142,6 @@ export const useAssetsStore = defineStore('assets', () => {
     busy.value = true
     errorCode.value = null
     try {
-      // 装配前确保船舱有模块
       const inHold = holdStacks.value.find((s) => s.itemId === 'mod-beam-t1')
       if (!inHold || inHold.quantity < 1) {
         await transferItem({
@@ -138,6 +150,7 @@ export const useAssetsStore = defineStore('assets', () => {
           toContainer: holdContainer.value,
           itemId: 'mod-beam-t1',
           quantity: 1,
+          hullId: selectedHullId.value,
         })
       }
       fittedShip.value = await fitModule(shipInstanceId.value, {
@@ -184,6 +197,8 @@ export const useAssetsStore = defineStore('assets', () => {
     selectedHullId,
     shipInstanceId,
     structureId,
+    starterClaimed,
+    holdCapacity,
     hangarContainer,
     holdContainer,
     hangarStacks,

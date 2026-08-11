@@ -22,6 +22,7 @@ export type LocalSpaceCanvasApi = {
 export function createLocalSpaceCanvas(
   canvas: HTMLCanvasElement,
   onSelect: (celestialId: string) => void,
+  onContext?: (celestialId: string, clientX: number, clientY: number) => void,
 ): LocalSpaceCanvasApi {
   const maybeCtx = canvas.getContext('2d')
   if (!maybeCtx) {
@@ -52,10 +53,21 @@ export function createLocalSpaceCanvas(
     }
     ctx.clearRect(0, 0, width, height)
     const gradient = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.5, width * 0.7)
-    gradient.addColorStop(0, '#10182a')
-    gradient.addColorStop(1, '#070b14')
+    gradient.addColorStop(0, 'rgba(9, 22, 34, 0.16)')
+    gradient.addColorStop(1, 'rgba(3, 8, 17, 0.42)')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, width, height)
+
+    // 稳定的背景星尘：即使本域数据尚在同步，舰桥仍有可读的空间深度。
+    for (let index = 0; index < 72; index += 1) {
+      const sx = ((index * 83) % Math.max(1, Math.floor(width))) + 0.5
+      const sy = ((index * 137) % Math.max(1, Math.floor(height))) + 0.5
+      const size = index % 11 === 0 ? 1.5 : 0.65
+      ctx.beginPath()
+      ctx.arc(sx, sy, size, 0, Math.PI * 2)
+      ctx.fillStyle = index % 9 === 0 ? 'rgba(105, 194, 208, 0.75)' : 'rgba(215, 226, 236, 0.42)'
+      ctx.fill()
+    }
 
     for (const celestial of celestials) {
       const { sx, sy } = toScreen(celestial.x, celestial.y)
@@ -113,7 +125,17 @@ export function createLocalSpaceCanvas(
     }
   }
 
+  function onContextMenu(event: MouseEvent): void {
+    event.preventDefault()
+    const id = hitTest(event.clientX, event.clientY)
+    if (id && onContext) {
+      onSelect(id)
+      onContext(id, event.clientX, event.clientY)
+    }
+  }
+
   canvas.addEventListener('click', onClick)
+  canvas.addEventListener('contextmenu', onContextMenu)
 
   function resize(nextWidth: number, nextHeight: number): void {
     width = Math.max(1, nextWidth)
@@ -139,6 +161,7 @@ export function createLocalSpaceCanvas(
     dispose() {
       disposed = true
       canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('contextmenu', onContextMenu)
     },
   }
 }

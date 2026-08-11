@@ -9,6 +9,7 @@ public final class CelestialSeed {
     public static final String HOME_STATION_STRUCTURE = "station-core-01";
     public static final String HOME_STATION_CELESTIAL = "cel-station-sys-core-01";
     public static final double DOCK_RANGE = 35.0;
+    public static final double ACTION_RANGE = 40.0;
 
     private CelestialSeed() {
     }
@@ -18,12 +19,13 @@ public final class CelestialSeed {
         all.addAll(seedCore01());
         all.addAll(seedBorder01());
         all.addAll(seedLow01());
-        // 其余常见航线端点：仅星门，保证跨星系落地有锚点
-        for (String systemId : List.of("sys-null-01", "sys-far-01", "sys-core-02", "sys-core-03", "sys-core-04")) {
-            if (all.stream().noneMatch(c -> c.systemId().equals(systemId))) {
-                all.add(gate(systemId, 0, 120));
-                all.add(station(systemId, 40, 0));
-            }
+        all.add(gate("sys-null-01", 0, 120, "sys-far-01", "link-gate-1004"));
+        all.add(station("sys-null-01", 40, 0));
+        all.add(gate("sys-far-01", 0, 120, "sys-null-01", "link-gate-1004"));
+        all.add(station("sys-far-01", 40, 0));
+        for (String systemId : List.of("sys-core-02", "sys-core-03", "sys-core-04")) {
+            all.add(gate(systemId, 0, 120, null, null));
+            all.add(station(systemId, 40, 0));
         }
         return List.copyOf(all);
     }
@@ -44,9 +46,11 @@ public final class CelestialSeed {
                         0,
                         HOME_STATION_STRUCTURE,
                         null,
+                        null,
+                        null,
                         List.of("DOCKING", "WAREHOUSE", "MARKET", "REFINERY", "ASSEMBLY")
                 ),
-                gate(sys, 0, 140)
+                gate(sys, 0, 140, "sys-border-01", "link-gate-1001")
         );
     }
 
@@ -56,7 +60,7 @@ public final class CelestialSeed {
                 planet(sys, "01", "local.celestial.planet.border", -80, 20),
                 belt(sys, "01", "local.celestial.belt.sparse", "belt-sparse-01", 70, -50),
                 station(sys, 10, 10),
-                gate(sys, -20, 130)
+                gate(sys, -20, 130, "sys-low-01", "link-gate-1002")
         );
     }
 
@@ -66,7 +70,7 @@ public final class CelestialSeed {
                 planet(sys, "01", "local.celestial.planet.ash", 40, -70),
                 belt(sys, "01", "local.celestial.belt.volatile", null, -90, 40),
                 station(sys, -10, 5),
-                gate(sys, 30, 125)
+                gate(sys, 30, 125, "sys-null-01", "link-gate-1003")
         );
     }
 
@@ -78,6 +82,8 @@ public final class CelestialSeed {
                 nameKey,
                 x,
                 y,
+                null,
+                null,
                 null,
                 null,
                 List.of()
@@ -94,7 +100,9 @@ public final class CelestialSeed {
                 y,
                 null,
                 nodeId,
-                List.of("MINING")
+                null,
+                null,
+                List.of("MINING", "HOSTILES")
         );
     }
 
@@ -109,11 +117,13 @@ public final class CelestialSeed {
                 y,
                 structureId,
                 null,
+                null,
+                null,
                 List.of("DOCKING", "WAREHOUSE", "MARKET")
         );
     }
 
-    private static Celestial gate(String systemId, double x, double y) {
+    private static Celestial gate(String systemId, double x, double y, String targetSystemId, String linkId) {
         return new Celestial(
                 "cel-gate-" + systemId,
                 systemId,
@@ -123,7 +133,9 @@ public final class CelestialSeed {
                 y,
                 null,
                 null,
-                List.of()
+                targetSystemId,
+                linkId,
+                List.of("JUMP")
         );
     }
 }

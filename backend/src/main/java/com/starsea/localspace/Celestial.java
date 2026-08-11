@@ -11,6 +11,8 @@ public record Celestial(
         double y,
         String structureId,
         String resourceNodeId,
+        String targetSystemId,
+        String linkId,
         List<String> services
 ) {
     public boolean hasService(String service) {
